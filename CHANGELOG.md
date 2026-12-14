@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.5] - 2026-12-14
+
 ### Changed
 
 - Verified compatibility with Minecraft 26.4; added it to the server compatibility smoke-test matrix.
