@@ -23,7 +23,7 @@ Key capabilities:
 
 - **Java:** 17+
 - **Server software:** Bukkit, Spigot, Paper
-- **Plugin API baseline:** 1.13+
+- **Plugin API baseline:** 1.13+ (tested up to 26.4)
 
 Optional soft dependencies (EzFlyTime runs safely without any of these):
 
