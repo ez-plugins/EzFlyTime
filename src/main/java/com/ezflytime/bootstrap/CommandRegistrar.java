@@ -70,6 +70,46 @@ public class CommandRegistrar {
         registerCommand("ezflytime", ezFlyTimeCommand, ezFlyTimeCommand);
 
         plugin.getServer().getPluginManager().registerEvents(voucherManager, plugin);
+
+        if (plugin.getConfig().getBoolean("commands.override-conflicts", false)) {
+            // Run after all plugins have enabled so we win over e.g. CMI/Essentials
+            plugin.getServer().getScheduler().runTask(plugin, this::overrideConflictingCommands);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void overrideConflictingCommands() {
+        CommandMap commandMap = resolveCommandMap();
+        if (commandMap == null) {
+            return;
+        }
+        try {
+            java.lang.reflect.Field field = null;
+            for (Class<?> type = commandMap.getClass(); type != null && field == null; type = type.getSuperclass()) {
+                try {
+                    field = type.getDeclaredField("knownCommands");
+                } catch (NoSuchFieldException ignored) {
+                    // try superclass
+                }
+            }
+            if (field == null) {
+                plugin.getLogger().warning("Could not override conflicting commands: knownCommands not found.");
+                return;
+            }
+            field.setAccessible(true);
+            Map<String, Command> known = (Map<String, Command>) field.get(commandMap);
+            String prefix = plugin.getName().toLowerCase(Locale.ROOT);
+            for (String name : new String[] {"fly", "flytime"}) {
+                Command ours = known.get(prefix + ":" + name);
+                Command current = known.get(name);
+                if (ours != null && current != ours) {
+                    known.put(name, ours);
+                    plugin.getLogger().info("Took over /" + name + " from another plugin (commands.override-conflicts).");
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            plugin.getLogger().log(Level.WARNING, "Failed to override conflicting commands", exception);
+        }
     }
 
     private void registerCommand(String commandName, CommandExecutor executor, TabCompleter tabCompleter) {

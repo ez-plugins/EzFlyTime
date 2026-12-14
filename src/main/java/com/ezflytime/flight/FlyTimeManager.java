@@ -440,6 +440,21 @@ public class FlyTimeManager implements Listener {
         Player player = event.getPlayer();
         if (getRemainingSeconds(player) > 0) {
             enableFlight(player);
+            if (plugin.getConfig().getBoolean("flight.auto-fly-on-join", false)) {
+                // Wait a tick so the player's join state (location, gamemode) is fully applied
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (!player.isOnline() || getRemainingSeconds(player) <= 0) {
+                        return;
+                    }
+                    player.setAllowFlight(true);
+                    if (!player.isOnGround() && player.getGameMode() != GameMode.SPECTATOR) {
+                        player.setFlying(true);
+                    }
+                    if (isFlightEngaged(player)) {
+                        markActive(player);
+                    }
+                });
+            }
         }
     }
 

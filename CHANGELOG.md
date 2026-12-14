@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-14
+
+### Added
+
+- **`flight.auto-fly-on-join` config option** (default: `false`) - players with remaining
+  fly time who join while airborne start flying immediately instead of having to re-toggle flight.
+- **`commands.override-conflicts` config option** (default: `false`) - takes over `/fly` and
+  `/flytime` from other plugins (e.g. CMI, Essentials) once all plugins have loaded.
+
 ## [3.0.5] - 2026-12-14
 
 ### Changed
