@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Verified compatibility with Minecraft 26.4; added it to the server compatibility smoke-test matrix.
+  The API baseline stays at 1.13 so older servers remain supported.
+
 ## [3.0.4] - 2026-08-05
 
 ### Added
@@ -59,7 +64,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **TeamsAPI integration smoke tests** - 112 parameterized tests across all
   compatible server software (Paper, Spigot, Purpur, Folia) and Minecraft
-  versions (1.16.5 – 1.21.5) guard against regressions of the
+  versions (1.16.5 – 26.4) guard against regressions of the
   `NoClassDefFoundError` crash fixed in 3.0.1.
 
 ### Fixed

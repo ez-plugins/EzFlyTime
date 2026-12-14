@@ -52,7 +52,7 @@ import static org.mockito.Mockito.when;
  * <h2>Coverage matrix</h2>
  * <pre>
  *  Server software : Paper, Spigot, Purpur, Folia
- *  Minecraft       : 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.6, 1.21.4, 1.21.5
+ *  Minecraft       : 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.6, 1.21.4, 1.21.5, 26.4
  * </pre>
  */
 @DisplayName("TeamsIntegration smoke test – all server software × MC versions")
@@ -68,7 +68,7 @@ class TeamsIntegrationSmokeTest {
      */
     static Stream<Arguments> compatibleServerMatrix() {
         String[] software = {"Paper", "Spigot", "Purpur", "Folia"};
-        String[] versions  = {"1.16.5", "1.17.1", "1.18.2", "1.19.4", "1.20.6", "1.21.4", "1.21.5"};
+        String[] versions  = {"1.16.5", "1.17.1", "1.18.2", "1.19.4", "1.20.6", "1.21.4", "1.21.5", "26.4"};
         Stream.Builder<Arguments> builder = Stream.builder();
         for (String sw : software) {
             for (String v : versions) {
