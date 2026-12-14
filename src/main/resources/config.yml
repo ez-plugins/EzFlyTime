@@ -130,6 +130,17 @@ flight:
   # Preserve flight state across death/respawn. If true, players keep plugin-granted
   # flight after they die and respawn (defaults to true).
   preserve-on-death: true
+  # Automatically enable flight when a player with remaining fly time joins.
+  # If true, players who join while airborne start flying immediately; otherwise they
+  # can double-tap jump (flight is always allowed while time remains).
+  auto-fly-on-join: false
+
+# Command Settings
+# - override-conflicts: If another plugin (e.g. CMI, Essentials) registers the same command
+#   (/fly, /flytime), take the command over after all plugins have loaded so EzFlyTime
+#   handles it. Use this if /fly does not reach EzFlyTime. /ezflytime:fly always works.
+commands:
+  override-conflicts: false
 
 # Boss Bar Configuration
 # The boss bar shown to players during flight.

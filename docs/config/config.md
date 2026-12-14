@@ -155,6 +155,7 @@ flight:
   allow-spectator-bypass: true
   max-single-flight-seconds: 0
   preserve-on-death: true
+  auto-fly-on-join: false
 ```
 
 | Key | Description |
@@ -165,6 +166,18 @@ flight:
 | `allow-spectator-bypass` | When `true`, Spectator-mode players are treated as having unlimited flight. Requires `ezflytime.bypass.spectator`. |
 | `max-single-flight-seconds` | Maximum seconds for a single uninterrupted flight session. `0` disables the cap. Override per-player with `ezflytime.maxsingle.bypass`. |
 | `preserve-on-death` | When `true`, flight is restored after a player dies and respawns. |
+| `auto-fly-on-join` | When `true`, players with remaining fly time who join in the air start flying immediately. Default `false`. |
+
+### Commands
+
+```yaml
+commands:
+  override-conflicts: false
+```
+
+| Key | Description |
+| :--- | :--- |
+| `override-conflicts` | When `true`, EzFlyTime takes over `/fly` and `/flytime` from other plugins (e.g. CMI, Essentials) after all plugins have loaded. `/ezflytime:fly` always works. |
 
 ---
 
