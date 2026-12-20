@@ -17,11 +17,42 @@ spend server currency - all configurable with YAML or MySQL storage.
 [*] Fuel display mode - show remaining time as a percentage instead of a countdown
 [*] YAML or MySQL storage - easy single-server setup or cross-server database
 [*] PlaceholderAPI support for scoreboards, chat formats, and GUIs
+[*] Optional auto-fly on join - players with fly time left start flying right away
+[*] Works next to CMI / Essentials - take over [ICODE]/fly[/ICODE] with a single config option
 [*] Multilingual messages: English, Dutch, Spanish, French, Russian, Turkish, Chinese
 [/LIST]
 
 [IMG]https://i.ibb.co/DPbhQcPv/ezflytime-advanced-particles-1.png[/IMG]
 [IMG]https://i.ibb.co/JWTh3b4f/image.png[/IMG]
+
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-flight-bossbar-trail.png[/IMG]
+
+[B]Auto-fly on join[/B]
+
+Players who bought or earned fly time should not have to type [ICODE]/fly[/ICODE] after every relog.
+Enable [ICODE]flight.auto-fly-on-join[/ICODE] and anyone with time left starts flying the moment they join,
+also when they spawn on the ground. The boss bar countdown starts right away.
+
+[code=yaml]
+flight:
+  auto-fly-on-join: true
+[/code]
+
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-auto-fly-on-join.png[/IMG]
+
+[B]Using EzFlyTime with CMI, Essentials or other plugins[/B]
+
+When two plugins register [ICODE]/fly[/ICODE], whichever registers last wins - so [ICODE]/fly[/ICODE] can end up in CMI or
+Essentials instead of EzFlyTime. Turn on the takeover and EzFlyTime claims [ICODE]/fly[/ICODE] and [ICODE]/flytime[/ICODE]
+after all plugins have loaded:
+
+[code=yaml]
+commands:
+  override-conflicts: true
+[/code]
+
+Restart the server after changing it. [ICODE]/ezflytime:fly[/ICODE] always reaches EzFlyTime, whatever the other
+plugins do. If you hide commands with a plugin such as PlHide, make sure [ICODE]/fly[/ICODE] is not hidden there.
 
 [B]Quick Install[/B]
 [LIST=1]
@@ -116,6 +147,41 @@ Supported languages: English, Dutch, Spanish, French, Russian, Turkish, Chinese.
 
 Set [ICODE]language: en[/ICODE] (or another code) in [ICODE]config.yml[/ICODE]. To add a new language,
 copy [ICODE]messages_en.yml[/ICODE], rename it to [ICODE]messages_<code>.yml[/ICODE], and translate the values.
+
+[B]More plugins by Shadow48402[/B]
+
+EzFlyTime is part of the Ez plugin series. Check the project pages for supported versions and platforms.
+
+Economy:
+[LIST]
+[*] [URL='https://modrinth.com/plugin/ezeconomy']EzEconomy[/URL] - Modern Vault economy provider (YML, MySQL, SQLite, MongoDB, multi-currency)
+[*] [URL='https://modrinth.com/plugin/ezshops']EzShops[/URL] - Shop menus with smart pricing, sign trading and API integrations
+[*] [URL='https://modrinth.com/plugin/ezauction']EzAuction[/URL] - Menu-first marketplace with listings and buy orders
+[*] [URL='https://modrinth.com/plugin/ezplugins-ezbounty']EzBounty[/URL] - Put money on a player's head
+[*] [URL='https://modrinth.com/plugin/eztax']EzTax[/URL] - Economy taxes, money sinks and inflation control
+[/LIST]
+
+Gameplay:
+[LIST]
+[*] [URL='https://modrinth.com/plugin/ezlifesteal']EzLifesteal[/URL] - Steal hearts, leaderboards and auto-ban for Lifesteal servers
+[*] [URL='https://modrinth.com/plugin/ezmine']EzMine[/URL] - Mining ranks, smarter ore drops and custom pickaxes
+[*] [URL='https://modrinth.com/plugin/ez-skills']EzSkills[/URL] - Skill-based XP, levels and timed abilities with a clean API
+[*] [URL='https://modrinth.com/plugin/ezboost']EzBoost[/URL] - Token-based speed, movement and gameplay boosters
+[*] [URL='https://modrinth.com/plugin/ezgenerators']EzGenerators[/URL] - Fast, upgradeable block generators
+[*] [URL='https://modrinth.com/plugin/ezseasons']EzSeasons[/URL] - Advanced world and plugin resets
+[*] [URL='https://modrinth.com/plugin/ezplugins-ezrtp']EzRTP[/URL] - Safe random teleport with biome filters, GUI and WorldGuard support
+[/LIST]
+
+Utility:
+[LIST]
+[*] [URL='https://modrinth.com/plugin/ezafk']EzAfk[/URL] - Modern, lightweight AFK management
+[*] [URL='https://modrinth.com/plugin/ezclean']EzClean[/URL] - Recurring entity clearing and lag prevention tools
+[*] [URL='https://modrinth.com/plugin/ezcountdown']EzCountdown[/URL] - Countdowns with ActionBar, BossBar, Titles and placeholders
+[*] [URL='https://modrinth.com/plugin/ezplugins-ezauth']EzAuth[/URL] - Authentication with 2FA, syncs with Xenforo, WordPress or Laravel
+[*] [URL='https://modrinth.com/plugin/teams-api']Teams API[/URL] - Vault-style bridge API for team plugins
+[/LIST]
+
+All projects: [URL]https://modrinth.com/user/Shadow48402[/URL]
 
 [B]Links[/B]
 [LIST]

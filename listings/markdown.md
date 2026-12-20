@@ -17,10 +17,45 @@ spend server currency - all configurable with YAML or MySQL storage.
 - Fuel display mode - show remaining time as a percentage instead of a countdown
 - YAML or MySQL storage - easy single-server setup or cross-server database
 - PlaceholderAPI support for scoreboards, chat formats, and GUIs
+- Optional auto-fly on join - players with fly time left start flying right away
+- Works next to CMI / Essentials - take over `/fly` with a single config option
 - Multilingual messages: English, Dutch, Spanish, French, Russian, Turkish, Chinese
 
 ![Advanced Particles](https://i.ibb.co/DPbhQcPv/ezflytime-advanced-particles-1.png)
 ![Boss bar with flight speed meter](https://i.ibb.co/JWTh3b4f/image.png)
+
+![Boss bar countdown and particle trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-flight-bossbar-trail.png)
+
+---
+
+## Auto-fly on join
+
+Players who bought or earned fly time should not have to type `/fly` after every relog.
+Enable `flight.auto-fly-on-join` and anyone with time left starts flying the moment they join,
+also when they spawn on the ground. The boss bar countdown starts right away.
+
+```yaml
+flight:
+  auto-fly-on-join: true
+```
+
+![Flight active right after joining](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-auto-fly-on-join.png)
+
+---
+
+## Using EzFlyTime with CMI, Essentials or other plugins
+
+When two plugins register `/fly`, whichever registers last wins - so `/fly` can end up in CMI or
+Essentials instead of EzFlyTime. Turn on the takeover and EzFlyTime claims `/fly` and `/flytime`
+after all plugins have loaded:
+
+```yaml
+commands:
+  override-conflicts: true
+```
+
+Restart the server after changing it. `/ezflytime:fly` always reaches EzFlyTime, whatever the other
+plugins do. If you hide commands with a plugin such as PlHide, make sure `/fly` is not hidden there.
 
 ---
 
@@ -130,6 +165,37 @@ Supported languages: English, Dutch, Spanish, French, Russian, Turkish, Chinese.
 
 Set `language: en` (or another code) in `config.yml`. To add a new language, copy
 `messages_en.yml`, rename it to `messages_<code>.yml`, and translate the values.
+
+---
+
+## More plugins by Shadow48402
+
+EzFlyTime is part of the Ez plugin series. Check the project pages for supported versions and platforms.
+
+**Economy**
+- [EzEconomy](https://modrinth.com/plugin/ezeconomy) - Modern Vault economy provider (YML, MySQL, SQLite, MongoDB, multi-currency)
+- [EzShops](https://modrinth.com/plugin/ezshops) - Shop menus with smart pricing, sign trading and API integrations
+- [EzAuction](https://modrinth.com/plugin/ezauction) - Menu-first marketplace with listings and buy orders
+- [EzBounty](https://modrinth.com/plugin/ezplugins-ezbounty) - Put money on a player's head
+- [EzTax](https://modrinth.com/plugin/eztax) - Economy taxes, money sinks and inflation control
+
+**Gameplay**
+- [EzLifesteal](https://modrinth.com/plugin/ezlifesteal) - Steal hearts, leaderboards and auto-ban for Lifesteal servers
+- [EzMine](https://modrinth.com/plugin/ezmine) - Mining ranks, smarter ore drops and custom pickaxes
+- [EzSkills](https://modrinth.com/plugin/ez-skills) - Skill-based XP, levels and timed abilities with a clean API
+- [EzBoost](https://modrinth.com/plugin/ezboost) - Token-based speed, movement and gameplay boosters
+- [EzGenerators](https://modrinth.com/plugin/ezgenerators) - Fast, upgradeable block generators
+- [EzSeasons](https://modrinth.com/plugin/ezseasons) - Advanced world and plugin resets
+- [EzRTP](https://modrinth.com/plugin/ezplugins-ezrtp) - Safe random teleport with biome filters, GUI and WorldGuard support
+
+**Utility**
+- [EzAfk](https://modrinth.com/plugin/ezafk) - Modern, lightweight AFK management
+- [EzClean](https://modrinth.com/plugin/ezclean) - Recurring entity clearing and lag prevention tools
+- [EzCountdown](https://modrinth.com/plugin/ezcountdown) - Countdowns with ActionBar, BossBar, Titles and placeholders
+- [EzAuth](https://modrinth.com/plugin/ezplugins-ezauth) - Authentication with 2FA, syncs with Xenforo, WordPress or Laravel
+- [Teams API](https://modrinth.com/plugin/teams-api) - Vault-style bridge API for team plugins
+
+All projects: <https://modrinth.com/user/Shadow48402>
 
 ---
 

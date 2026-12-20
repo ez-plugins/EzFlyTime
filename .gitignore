@@ -5,3 +5,5 @@ target/
 .project
 .settings/
 .kilo/
+# Raw in-game screenshots for listing images (rebuild with listings/images/make_images.py)
+listings/images/raw/

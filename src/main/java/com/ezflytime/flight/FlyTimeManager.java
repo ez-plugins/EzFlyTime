@@ -447,7 +447,8 @@ public class FlyTimeManager implements Listener {
                         return;
                     }
                     player.setAllowFlight(true);
-                    if (!player.isOnGround() && player.getGameMode() != GameMode.SPECTATOR) {
+                    // Start flying even when joining on the ground so players never need to re-toggle
+                    if (player.getGameMode() != GameMode.SPECTATOR) {
                         player.setFlying(true);
                     }
                     if (isFlightEngaged(player)) {

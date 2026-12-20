@@ -5,6 +5,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-20
+
+### Fixed
+
+- **`flight.auto-fly-on-join` now also works when a player joins on the ground.** In 3.1.0 only
+  players who joined while airborne started flying; grounded players still had to re-toggle flight.
+  Players with remaining fly time now start flying immediately on join (not in Spectator mode).
+
+### Changed
+
+- Listings and documentation refreshed with new in-game screenshots and a section on running
+  EzFlyTime next to CMI / Essentials (`commands.override-conflicts`).
+
 ## [3.1.0] - 2026-12-14
 
 ### Added
