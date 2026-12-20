@@ -5,5 +5,6 @@ target/
 .project
 .settings/
 .kilo/
-# Raw in-game screenshots for listing images (rebuild with listings/images/make_images.py)
+# Raw in-game screenshots and the local helper that builds the listing images
 listings/images/raw/
+listings/images/make_images.py

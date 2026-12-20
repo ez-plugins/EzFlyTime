@@ -64,7 +64,8 @@ On first start, EzFlyTime generates these files under `plugins/EzFlyTime/`:
 | :--- | :--- |
 | `config.yml` | Core plugin settings |
 | `particles.yml` | Particle trail definitions and shop entries |
-| `particle-shop-gui.yml` | Particle shop GUI layout |
+| `trails.yml` | Flight trails (ready-made and purchasable) |
+| `particle-shop-gui.yml` | Trail menu look and texts |
 | `voucher-gui.yml` | Voucher shop GUI layout |
 | `mcmmo.yml` | mcMMO skill reward tiers |
 | `messages/<lang>.yml` | Translated message strings |

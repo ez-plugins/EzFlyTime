@@ -229,3 +229,18 @@ vouchers:
     price: 2500
     on-buy-commands: []
     on-use-commands: []
+
+# Optional integrations
+integrations:
+  # EzCountdown (https://modrinth.com/plugin/ezcountdown): when installed, the remaining flight
+  # time is shown with EzCountdown's displays instead of the built-in boss bar. Every flight
+  # session becomes a private countdown for that player and is removed when they land.
+  ezcountdown:
+    enabled: true
+    # Any of BOSS_BAR, ACTION_BAR, TITLE, SCOREBOARD, CHAT
+    displays: [BOSS_BAR]
+    # Hide EzFlyTime's own boss bar while EzCountdown shows one (only if BOSS_BAR is listed).
+    hide-own-bossbar: true
+    # MiniMessage text, {formatted} is the remaining time. Used as written by EzCountdown.
+    format: "<gold>Flight time</gold> <aqua>{formatted}</aqua>"
+    end-message: "<red>Your flight time has run out.</red>"

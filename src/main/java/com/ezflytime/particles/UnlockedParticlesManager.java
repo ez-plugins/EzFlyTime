@@ -74,6 +74,24 @@ public class UnlockedParticlesManager {
         return changed;
     }
 
+    /** The trail this player picked, or {@code null} when none is selected. */
+    public synchronized String getSelected(UUID player) {
+        Set<String> set = equipped.get(player.toString());
+        return set == null || set.isEmpty() ? null : set.iterator().next();
+    }
+
+    /** Makes {@code particleId} the player's only active trail. */
+    public synchronized void select(UUID player, String particleId) {
+        Set<String> set = new HashSet<>();
+        set.add(particleId);
+        equipped.put(player.toString(), set);
+        saveEquipped();
+    }
+
+    public synchronized void clearSelection(UUID player) {
+        if (equipped.remove(player.toString()) != null) saveEquipped();
+    }
+
     public synchronized void saveData() {
         saveUnlocked();
         saveAutoEquip();

@@ -81,9 +81,9 @@ entries at startup; no code changes are required for new voucher types.
 
 ## Adding a new particle trail
 
-1. Add an entry to `particles.yml` with the desired particle type and metadata.
-2. Add a corresponding slot entry to `particle-shop-gui.yml` if it should appear in the shop.
-3. Assign the permission node `ezflytime.particles.<id>` to the appropriate groups.
+1. Add a trail block to `trails.yml` with the desired particle effects, price and icon.
+2. Run `/ezflytime reload`; the menu picks it up automatically.
+3. Optionally assign the permission node `ezflytime.particles.<id>` to the appropriate groups.
 
 ## Support
 

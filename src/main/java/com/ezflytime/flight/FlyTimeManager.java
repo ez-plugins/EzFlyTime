@@ -33,6 +33,7 @@ public class FlyTimeManager implements Listener {
     // Used to enforce per-session maximum continuous flight.
     private final Map<UUID, Integer> sessionStartRemaining = new HashMap<>();
     private final FlightBossBarHandler bossBarHandler;
+    private final com.ezflytime.integration.EzCountdownBridge countdownBridge;
     private final FlightActionBarHandler actionBarHandler;
     private final ParticlesManager particlesManager;
     private BukkitRunnable countdownTask;
@@ -49,6 +50,7 @@ public class FlyTimeManager implements Listener {
         int autoSaveIntervalSeconds = Math.max(0, plugin.getConfig().getInt("auto-save.interval-seconds", 300));
         this.autoSaveIntervalTicks = autoSaveIntervalSeconds * 20L;
         this.bossBarHandler = new FlightBossBarHandler(plugin);
+        this.countdownBridge = new com.ezflytime.integration.EzCountdownBridge(plugin);
         this.actionBarHandler = new FlightActionBarHandler(plugin);
         this.particlesManager = plugin.getServiceRegistry().getParticlesManager();
         this.activationMode = parseActivationMode(plugin.getConfig().getString("flight.activation-mode", "NORMAL"));
@@ -99,6 +101,7 @@ public class FlyTimeManager implements Listener {
 
         // If new time is 0, revoke flight regardless of whether player is actively flying
         if (seconds <= 0) {
+            countdownBridge.hide(uuid);
             player.setFlying(false);
             player.setAllowFlight(false);
             if (activelyFlying.getOrDefault(uuid, false)) {
@@ -257,14 +260,14 @@ public class FlyTimeManager implements Listener {
             int sessionCap = Math.min(currentRemaining, maxSingle);
             bossBarHandler.setInitialFlight(uuid, sessionCap);
             actionBarHandler.setInitialFlight(uuid, sessionCap);
-            bossBarHandler.markActive(player, sessionCap, bypassUnlimited, hasUnlimitedFlight(player));
+            showTimeDisplay(player, sessionCap, bypassUnlimited, hasUnlimitedFlight(player));
             actionBarHandler.markActive(player, sessionCap, bypassUnlimited, hasUnlimitedFlight(player));
         } else {
             // No per-session limit or player bypasses it
             sessionStartRemaining.remove(uuid);
             bossBarHandler.setInitialFlight(uuid, currentRemaining);
             actionBarHandler.setInitialFlight(uuid, currentRemaining);
-            bossBarHandler.markActive(player, currentRemaining, bypassUnlimited, hasUnlimitedFlight(player));
+            showTimeDisplay(player, currentRemaining, bypassUnlimited, hasUnlimitedFlight(player));
             actionBarHandler.markActive(player, currentRemaining, bypassUnlimited, hasUnlimitedFlight(player));
         }
 
@@ -274,8 +277,23 @@ public class FlyTimeManager implements Listener {
         }
     }
 
+    /** Shows the remaining time with EzCountdown when available, otherwise with the built-in boss bar. */
+    private void showTimeDisplay(Player player, int seconds, boolean bypass, boolean unlimited) {
+        boolean limited = !bypass && !unlimited;
+        boolean external = limited && countdownBridge.show(player, seconds);
+        if (!limited) {
+            countdownBridge.hide(player.getUniqueId());
+        }
+        if (external && countdownBridge.replacesBossBar()) {
+            bossBarHandler.markInactive(player);
+        } else {
+            bossBarHandler.markActive(player, seconds, bypass, unlimited);
+        }
+    }
+
     private void markInactive(Player player) {
         activelyFlying.put(player.getUniqueId(), false);
+        countdownBridge.hide(player.getUniqueId());
         bossBarHandler.markInactive(player);
         actionBarHandler.markInactive(player);
         // Clear particle trails when stopping flight
@@ -398,6 +416,8 @@ public class FlyTimeManager implements Listener {
             bossBarHandler.clearAll();
         } catch (Exception ignored) {
         }
+        countdownBridge.stopAll();
+        HandlerList.unregisterAll(countdownBridge);
         try {
             actionBarHandler.clearAll();
         } catch (Exception ignored) {

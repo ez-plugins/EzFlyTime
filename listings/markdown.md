@@ -28,24 +28,39 @@ spend server currency - all configurable with YAML or MySQL storage.
 
 ---
 
-## Ready-made trail presets
+## Seven trails included, one menu to buy them
 
-Four copy-and-paste trails ship in the repository under
-[`docs/config/presets`](https://github.com/ez-plugins/EzFlyTime/tree/main/docs/config/presets):
-`rainbow.yml`, `inferno.yml`, `void.yml` and `angel.yml`. Copy one over
-`plugins/EzFlyTime/particles.yml` and run `/ezflytime reload`.
+EzFlyTime ships with ready-made trails: Cloud (free default), Sparkle, Rainbow, Inferno, Angel, Void and VIP.
+Players open `/flyparticles`, buy the trails they like with any Vault economy and equip or unequip them with a click.
+No downloads or copying needed. Add your own trails in `trails.yml`, prices, icons and permissions included.
 
-![Four ready-made trail presets](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-trail-presets.png)
+![Seven trails included](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-trail-presets.png)
+![Trail menu](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-particle-shop.png)
 
 ---
 
-## Voucher shop and particle shop
+## Voucher shop
 
-Sell flight time and trails with any Vault economy. Both menus are fully configurable
-(`voucher-gui.yml`, `particle-shop-gui.yml`).
+Sell flight time with vouchers. Prices, durations and items are configurable in `voucher-gui.yml`.
 
 ![Voucher shop](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-voucher-shop.png)
-![Particle shop](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-particle-shop.png)
+
+---
+
+## EzCountdown integration
+
+Install [EzCountdown](https://modrinth.com/plugin/ezcountdown) and the remaining flight time is shown with its displays
+(boss bar by default, also action bar, title or scoreboard). Every flight is a private per-player countdown that follows
+vouchers and `/flytime add` live. Without EzCountdown the built-in boss bar is used.
+
+```yaml
+integrations:
+  ezcountdown:
+    enabled: true
+    displays: [BOSS_BAR]
+```
+
+![EzCountdown boss bar and speed meter](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-ezcountdown.png)
 
 ---
 

@@ -1,34 +1,48 @@
-# Default Particle Shop GUI configuration
-# This file defines layout and defaults for the Particle Shop GUI.
-# TODO: expand with entries per particle (id, display, price, permission)
+# Flight trail menu (/flyparticles, /flyparticles shop)
+#
+# One menu does everything: players see every trail from trails.yml, buy the ones they like
+# and equip or unequip them with a click. Trails, prices and icons are configured in
+# trails.yml - this file only controls the look and the texts of the menu.
+#
+# Colors: '&' codes. Placeholders per text are listed next to it.
 
-title: "Particle Shop"
-rows: 3
-background-item:
-  material: "BLACK_STAINED_GLASS_PANE"
-  display-name: " "
+title: "&6&lFlight Trails"
 
-slots:
-  10:
-    id: "basic"
-    material: "FEATHER"
-    display-name: "Basic Flight"
-    price: 100
-    permission: "ezflytime.particles.basic"
+# Item used to fill the empty slots. Set to "" to leave them empty.
+filler: BLACK_STAINED_GLASS_PANE
 
-  11:
-    id: "vip"
-    material: "NETHER_STAR"
-    display-name: "VIP Flight"
-    price: 1000
-    permission: "ezflytime.particles.vip"
+# Texts added under the description of every trail.
+lore:
+  price: "&7Price: &e{price}"          # {price}
+  free: "&7Price: &aFree"
+  status-equipped: "&a&l\u2714 Equipped"
+  status-owned: "&aUnlocked"
+  status-locked: "&cLocked"
+  click-buy: "&eClick to buy and equip"
+  click-equip: "&eClick to equip"
+  click-unequip: "&eClick to unequip"
+  cannot-afford: "&cYou need {missing} more"   # {missing}
+  no-economy: "&cNo economy plugin found, this trail cannot be bought"
 
-  12:
-    id: "sparkle"
-    material: "END_ROD"
-    display-name: "Sparkle"
-    price: 250
-    permission: "ezflytime.particles.sparkle"
+# Buttons in the bottom row.
+buttons:
+  balance:
+    enabled: true
+    material: GOLD_INGOT
+    name: "&6Your balance"
+    lore:
+      - "&e{balance}"                  # {balance}
+  remove:
+    material: BARRIER
+    name: "&cNo trail"
+    lore:
+      - "&7Click to turn your trail off."
+  close:
+    material: ARROW
+    name: "&7Close"
 
-  # Additional example entries — adjust slot numbers, materials, prices, and
-  # permissions to match your particle registry and permissions layout.
+sounds:
+  open: BLOCK_CHEST_OPEN
+  success: ENTITY_PLAYER_LEVELUP
+  fail: ENTITY_VILLAGER_NO
+  equip: UI_BUTTON_CLICK

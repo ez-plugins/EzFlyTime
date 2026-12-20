@@ -41,7 +41,8 @@ particle trails, and a configurable GUI shop.
 | :--- | :--- |
 | [config.yml](config/config) | Core settings: storage, display, flight, rewards, bossbar, vouchers |
 | [particles.yml](config/particles) | Particle trail definitions and shop entries |
-| [particle-shop-gui.yml](config/particle-shop-gui) | Particle shop GUI layout |
+| [trails.yml](config/trails) | Flight trails (ready-made and purchasable) |
+| [particle-shop-gui.yml](config/particle-shop-gui) | Trail menu look and texts |
 | [voucher-gui.yml](config/voucher-gui) | Voucher shop GUI layout |
 | [mcmmo.yml](config/mcmmo) | mcMMO skill-reward configuration |
 | [messages/](messages-localization) | Localized message files |

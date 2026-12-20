@@ -12,7 +12,8 @@ All files are generated with defaults on first server start and live under
 | :--- | :--- |
 | [`config.yml`](config) | Core settings: language, storage, flight, rewards, boss bar, vouchers |
 | [`particles.yml`](particles) | Particle trail definitions and speed thresholds |
-| [`particle-shop-gui.yml`](particle-shop-gui) | Particle shop GUI slot layout |
+| [`trails.yml`](trails) | Flight trails: ready-made, purchasable particle sets |
+| [`particle-shop-gui.yml`](particle-shop-gui) | Look and texts of the trail menu |
 | [`voucher-gui.yml`](voucher-gui) | Voucher shop GUI slot layout and purchase settings |
 | [`mcmmo.yml`](mcmmo) | mcMMO skill-level reward tiers |
 | `messages/<lang>.yml` | Translated message strings (see [Messages](../messages-localization)) |

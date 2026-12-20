@@ -1,52 +1,30 @@
 package com.ezflytime.gui;
 
-import com.ezflytime.particles.UnlockedParticlesManager;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryView;
-import org.bukkit.scheduler.BukkitScheduler;
-import org.bukkit.scheduler.BukkitTask;
 import org.junit.jupiter.api.Test;
 
-import java.io.InputStream;
-import java.util.Collections;
-import java.util.Set;
-import java.util.UUID;
-
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class ParticleSelectGUITest extends com.ezflytime.command.CommandTestBase {
 
     @Test
-    void clickingUnlockedParticleTogglesEquipAndSaves() {
+    void selectOpensTheUnifiedTrailMenu() {
+        ParticleShopGUI shop = mock(ParticleShopGUI.class);
+        when(serviceRegistry.getParticleShopGUI()).thenReturn(shop);
         Player player = mock(Player.class);
-        UUID uuid = UUID.randomUUID();
-        when(player.getUniqueId()).thenReturn(uuid);
 
-        UnlockedParticlesManager um = mock(UnlockedParticlesManager.class);
-        when(serviceRegistry.getUnlockedParticlesManager()).thenReturn(um);
-        when(um.getUnlocked(uuid)).thenReturn(Set.of("basic"));
-        when(um.getEquipped(uuid)).thenReturn(Collections.emptySet());
+        new ParticleSelectGUI(plugin).open(player);
 
-        Inventory inv = mock(Inventory.class);
-        mockedBukkit.when(() -> org.bukkit.Bukkit.createInventory(any(), any(Integer.class), any(String.class))).thenReturn(inv);
-        // ensure Bukkit ItemFactory is present for ItemStack operations
-        mockedBukkit.when(() -> org.bukkit.Bukkit.getItemFactory()).thenReturn(mock(org.bukkit.inventory.ItemFactory.class));
+        verify(shop).open(player);
+    }
 
-        // ensure plugin data folder exists for config loading
-        java.io.File dataFolder = new java.io.File("target/test-classes");
-        dataFolder.mkdirs();
-        when(plugin.getDataFolder()).thenReturn(dataFolder);
+    @Test
+    void selectReportsWhenTheMenuIsDisabled() {
+        when(serviceRegistry.getParticleShopGUI()).thenReturn(null);
+        Player player = mock(Player.class);
 
-        ParticleSelectGUI gui = new ParticleSelectGUI(plugin);
-        gui.open(player);
+        new ParticleSelectGUI(plugin).open(player);
 
-        // verify the open/populate flow called manager and opened inventory
-        verify(um).getUnlocked(uuid);
-        verify(um).getEquipped(uuid);
-        verify(player).openInventory(inv);
+        verify(player).sendMessage(contains("shop-disabled"));
     }
 }
