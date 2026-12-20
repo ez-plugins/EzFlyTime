@@ -90,3 +90,15 @@ EzFlyTime ships with three default entries:
 | `primary` | Always | Clouds directly beneath feet |
 | `extra` | Speed > 10 b/s | Firework sparks |
 | `sonic-boom` | Speed > 20 b/s | Large explosion behind player |
+
+## Ready-made presets
+
+`docs/config/presets` contains four complete `particles.yml` files you can copy over
+`plugins/EzFlyTime/particles.yml` and apply with `/ezflytime reload`:
+
+| Preset | Look |
+| --- | --- |
+| `rainbow.yml` | Multicolour dust stream (`REDSTONE` with per-effect colours) |
+| `inferno.yml` | Flames, smoke and lava sparks |
+| `void.yml` | Soul fire, portal swirls and enchanting glyphs |
+| `angel.yml` | End rods, clouds, hearts and happy-villager sparkles |

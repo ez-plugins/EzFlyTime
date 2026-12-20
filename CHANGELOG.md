@@ -17,6 +17,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Listings and documentation refreshed with new in-game screenshots and a section on running
   EzFlyTime next to CMI / Essentials (`commands.override-conflicts`).
+- Added four copy-and-paste particle presets (`rainbow`, `inferno`, `void`, `angel`) in
+  `docs/config/presets`, plus trail-preset and shop screenshots in the listings.
+- `listings/images/make_images.py` rewritten as a config-driven CLI (shots, GUI cards, montages).
 
 ## [3.1.0] - 2026-12-14
 

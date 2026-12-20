@@ -1,0 +1,34 @@
+# EzFlyTime particle preset: Void
+# Cold soul fire with portal swirls and enchanting glyphs. Copy this file over
+# plugins/EzFlyTime/particles.yml and run /ezflytime reload.
+enabled: true
+
+particles:
+  primary:
+    enabled: true
+    type: SOUL_FIRE_FLAME
+    count: 8
+    speed: 0.02
+    offset: {x: 0.25, y: 0.2, z: 0.25}
+  secondary:
+    enabled: true
+    type: PORTAL
+    count: 20
+    speed: 0.6
+    offset: {x: 0.3, y: 0.3, z: 0.3}
+  tertiary:
+    enabled: true
+    type: ENCHANTMENT_TABLE
+    count: 14
+    speed: 0.8
+    offset: {x: 0.4, y: 0.4, z: 0.4}
+
+advanced:
+  spread: 0.0
+  min-speed: 0.0
+  performance:
+    max-particles-per-tick: 60
+    tick-interval: 1
+
+permissions:
+  required-permission: ""

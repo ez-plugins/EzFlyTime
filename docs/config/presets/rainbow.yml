@@ -1,0 +1,56 @@
+# EzFlyTime particle preset: Rainbow
+# A multicolour dust stream. Copy this file over plugins/EzFlyTime/particles.yml
+# and run /ezflytime reload.
+enabled: true
+
+particles:
+  primary:
+    enabled: true
+    type: REDSTONE
+    color: {red: 255, green: 40, blue: 40}
+    size: 1.6
+    count: 6
+    speed: 0.0
+    offset: {x: 0.35, y: 0.25, z: 0.35}
+  secondary:
+    enabled: true
+    type: REDSTONE
+    color: {red: 255, green: 170, blue: 0}
+    size: 1.6
+    count: 6
+    speed: 0.0
+    offset: {x: 0.35, y: 0.25, z: 0.35}
+  tertiary:
+    enabled: true
+    type: REDSTONE
+    color: {red: 60, green: 230, blue: 90}
+    size: 1.6
+    count: 6
+    speed: 0.0
+    offset: {x: 0.35, y: 0.25, z: 0.35}
+  wing-trail:
+    enabled: true
+    type: REDSTONE
+    color: {red: 50, green: 140, blue: 255}
+    size: 1.6
+    count: 6
+    speed: 0.0
+    offset: {x: 0.35, y: 0.25, z: 0.35}
+  magic-aura:
+    enabled: true
+    type: REDSTONE
+    color: {red: 190, green: 70, blue: 255}
+    size: 1.6
+    count: 6
+    speed: 0.0
+    offset: {x: 0.35, y: 0.25, z: 0.35}
+
+advanced:
+  spread: 0.0
+  min-speed: 0.0
+  performance:
+    max-particles-per-tick: 60
+    tick-interval: 1
+
+permissions:
+  required-permission: ""

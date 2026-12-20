@@ -1,0 +1,40 @@
+# EzFlyTime particle preset: Angel
+# Soft clouds with glittering end rods and floating hearts. Copy this file over
+# plugins/EzFlyTime/particles.yml and run /ezflytime reload.
+enabled: true
+
+particles:
+  primary:
+    enabled: true
+    type: END_ROD
+    count: 6
+    speed: 0.04
+    offset: {x: 0.3, y: 0.25, z: 0.3}
+  secondary:
+    enabled: true
+    type: CLOUD
+    count: 4
+    speed: 0.0
+    offset: {x: 0.3, y: 0.15, z: 0.3}
+  tertiary:
+    enabled: true
+    type: HEART
+    count: 1
+    speed: 0.0
+    offset: {x: 0.5, y: 0.4, z: 0.5}
+  magic-aura:
+    enabled: true
+    type: VILLAGER_HAPPY
+    count: 4
+    speed: 0.0
+    offset: {x: 0.5, y: 0.4, z: 0.5}
+
+advanced:
+  spread: 0.0
+  min-speed: 0.0
+  performance:
+    max-particles-per-tick: 60
+    tick-interval: 1
+
+permissions:
+  required-permission: ""

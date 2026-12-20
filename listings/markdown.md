@@ -28,6 +28,27 @@ spend server currency - all configurable with YAML or MySQL storage.
 
 ---
 
+## Ready-made trail presets
+
+Four copy-and-paste trails ship in the repository under
+[`docs/config/presets`](https://github.com/ez-plugins/EzFlyTime/tree/main/docs/config/presets):
+`rainbow.yml`, `inferno.yml`, `void.yml` and `angel.yml`. Copy one over
+`plugins/EzFlyTime/particles.yml` and run `/ezflytime reload`.
+
+![Four ready-made trail presets](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-trail-presets.png)
+
+---
+
+## Voucher shop and particle shop
+
+Sell flight time and trails with any Vault economy. Both menus are fully configurable
+(`voucher-gui.yml`, `particle-shop-gui.yml`).
+
+![Voucher shop](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-voucher-shop.png)
+![Particle shop](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-particle-shop.png)
+
+---
+
 ## Auto-fly on join
 
 Players who bought or earned fly time should not have to type `/fly` after every relog.
