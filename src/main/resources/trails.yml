@@ -1,0 +1,183 @@
+# EzFlyTime flight trails
+#
+# Players open /flyparticles to pick a trail. Free trails can be equipped right away, the
+# others are bought with Vault money (price) or granted with a permission.
+#
+# Every trail is a set of particle effects. Effects use the same options as the entries in
+# particles.yml: type, count, speed, offset, color/size (for REDSTONE dust), min-speed, ...
+# Particle names are the Bukkit particle names (https://jd.papermc.io/paper/org/bukkit/Particle.html).
+#
+# Adding your own trail: copy one block below, change the id, name and effects, then run
+# /ezflytime reload. The menu layout and texts live in particle-shop-gui.yml.
+
+# Trail used by players who did not pick one. Leave empty ("") to fall back to the plain
+# effects in particles.yml instead.
+default-trail: basic
+
+trails:
+  basic:
+    name: "&fCloud Trail"
+    material: FEATHER
+    description:
+      - "&7A soft cloud that follows you."
+    price: 0          # 0 = free
+    # permission: ezflytime.particles.basic   # grants the trail without buying it
+    effects:
+      primary:
+        type: CLOUD
+        count: 2
+        speed: 0.0
+        offset: {x: 0.0, y: -1.0, z: 0.0}
+
+  sparkle:
+    name: "&eSparkle"
+    material: END_ROD
+    description:
+      - "&7Glittering end rod sparks."
+    price: 250
+    effects:
+      primary:
+        type: END_ROD
+        count: 4
+        speed: 0.06
+        offset: {x: 0.0, y: -0.5, z: 0.0}
+
+  rainbow:
+    name: "&dRainbow"
+    material: LIME_DYE
+    description:
+      - "&7A multicolour dust stream."
+    price: 500
+    effects:
+      red:
+        type: REDSTONE
+        color: {red: 255, green: 40, blue: 40}
+        size: 1.6
+        count: 5
+        speed: 0.0
+        offset: {x: 0.35, y: 0.25, z: 0.35}
+      orange:
+        type: REDSTONE
+        color: {red: 255, green: 170, blue: 0}
+        size: 1.6
+        count: 5
+        speed: 0.0
+        offset: {x: 0.35, y: 0.25, z: 0.35}
+      green:
+        type: REDSTONE
+        color: {red: 60, green: 230, blue: 90}
+        size: 1.6
+        count: 5
+        speed: 0.0
+        offset: {x: 0.35, y: 0.25, z: 0.35}
+      blue:
+        type: REDSTONE
+        color: {red: 50, green: 140, blue: 255}
+        size: 1.6
+        count: 5
+        speed: 0.0
+        offset: {x: 0.35, y: 0.25, z: 0.35}
+      violet:
+        type: REDSTONE
+        color: {red: 190, green: 70, blue: 255}
+        size: 1.6
+        count: 5
+        speed: 0.0
+        offset: {x: 0.35, y: 0.25, z: 0.35}
+
+  inferno:
+    name: "&6Inferno"
+    material: BLAZE_POWDER
+    description:
+      - "&7Flames, smoke and lava sparks."
+    price: 750
+    effects:
+      flames:
+        type: FLAME
+        count: 10
+        speed: 0.03
+        offset: {x: 0.25, y: 0.2, z: 0.25}
+      smoke:
+        type: SMOKE_LARGE
+        count: 2
+        speed: 0.01
+        offset: {x: 0.3, y: 0.2, z: 0.3}
+      lava:
+        type: LAVA
+        count: 2
+        speed: 0.0
+        offset: {x: 0.3, y: 0.2, z: 0.3}
+      embers:
+        type: DRIP_LAVA
+        count: 4
+        speed: 0.0
+        offset: {x: 0.35, y: 0.3, z: 0.35}
+
+  angel:
+    name: "&bAngel"
+    material: GHAST_TEAR
+    description:
+      - "&7Clouds, end rods and floating hearts."
+    price: 750
+    effects:
+      glow:
+        type: END_ROD
+        count: 6
+        speed: 0.04
+        offset: {x: 0.3, y: 0.25, z: 0.3}
+      clouds:
+        type: CLOUD
+        count: 4
+        speed: 0.0
+        offset: {x: 0.3, y: 0.15, z: 0.3}
+      hearts:
+        type: HEART
+        count: 1
+        speed: 0.0
+        offset: {x: 0.5, y: 0.4, z: 0.5}
+      sparkles:
+        type: VILLAGER_HAPPY
+        count: 4
+        speed: 0.0
+        offset: {x: 0.5, y: 0.4, z: 0.5}
+
+  void:
+    name: "&5Void"
+    material: ENDER_EYE
+    description:
+      - "&7Cold soul fire and portal glyphs."
+    price: 1000
+    effects:
+      fire:
+        type: SOUL_FIRE_FLAME
+        count: 8
+        speed: 0.02
+        offset: {x: 0.25, y: 0.2, z: 0.25}
+      portal:
+        type: PORTAL
+        count: 20
+        speed: 0.6
+        offset: {x: 0.3, y: 0.3, z: 0.3}
+      glyphs:
+        type: ENCHANTMENT_TABLE
+        count: 14
+        speed: 0.8
+        offset: {x: 0.4, y: 0.4, z: 0.4}
+
+  vip:
+    name: "&6&lVIP Flight"
+    material: NETHER_STAR
+    description:
+      - "&7Golden sparks for supporters."
+    price: 1000
+    effects:
+      primary:
+        type: FIREWORKS_SPARK
+        count: 4
+        speed: 0.08
+        offset: {x: 0.0, y: -0.5, z: 0.0}
+      glow:
+        type: END_ROD
+        count: 2
+        speed: 0.04
+        offset: {x: 0.2, y: -0.3, z: 0.2}

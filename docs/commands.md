@@ -23,9 +23,9 @@ Show remaining fly time.
 
 Manage in-flight particle trails.
 
-- `/flyparticles select` - Open the particle selection GUI.
-- `/flyparticles shop` - Open the particle shop to purchase new trail styles.
-- `/flyparticles toggle-autoequip` - Toggle whether newly purchased particles are automatically equipped.
+- `/flyparticles select` - Same menu as `/flyparticles`.
+- `/flyparticles` (or `/flyparticles shop`) - Open the trail menu to buy, equip and unequip flight trails.
+- `/flyparticles toggle-autoequip` - Legacy toggle; purchased trails are now equipped automatically.
 
 ### `/flyvoucher`
 

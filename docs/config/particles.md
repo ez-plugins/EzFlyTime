@@ -58,26 +58,11 @@ particles:
 
 ---
 
-## Shop metadata
+## Trails and the shop
 
-Particles that should appear in the particle shop require a `shop:` block:
-
-```yaml
-particles:
-  vip:
-    type: CRIT_MAGIC
-    # ... other keys ...
-    shop:
-      price: 1000
-      material: NETHER_STAR
-      name: "VIP Flight"
-```
-
-- `price` - cost in economy currency.
-- `material` - icon material in the shop GUI.
-- `name` - display name in the shop GUI.
-
-The corresponding slot in `particle-shop-gui.yml` must reference the same particle ID.
+Selectable and purchasable trails (Rainbow, Inferno, Void, Angel, ...) are defined in
+[`trails.yml`](trails). The effects in this file are the fallback used when `trails.yml`
+has no `default-trail`.
 
 ---
 

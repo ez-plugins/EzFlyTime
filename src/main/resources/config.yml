@@ -131,8 +131,8 @@ flight:
   # flight after they die and respawn (defaults to true).
   preserve-on-death: true
   # Automatically enable flight when a player with remaining fly time joins.
-  # If true, players who join while airborne start flying immediately; otherwise they
-  # can double-tap jump (flight is always allowed while time remains).
+  # If true, players start flying immediately on join (also when standing on the ground);
+  # otherwise they can double-tap jump (flight is always allowed while time remains).
   auto-fly-on-join: false
 
 # Command Settings
@@ -229,3 +229,18 @@ vouchers:
     price: 2500
     on-buy-commands: []
     on-use-commands: []
+
+# Optional integrations
+integrations:
+  # EzCountdown (https://modrinth.com/plugin/ezcountdown): when installed, the remaining flight
+  # time is shown with EzCountdown's displays instead of the built-in boss bar. Every flight
+  # session becomes a private countdown for that player and is removed when they land.
+  ezcountdown:
+    enabled: true
+    # Any of BOSS_BAR, ACTION_BAR, TITLE, SCOREBOARD, CHAT
+    displays: [BOSS_BAR]
+    # Hide EzFlyTime's own boss bar while EzCountdown shows one (only if BOSS_BAR is listed).
+    hide-own-bossbar: true
+    # MiniMessage text, {formatted} is the remaining time. Used as written by EzCountdown.
+    format: "<gold>Flight time</gold> <aqua>{formatted}</aqua>"
+    end-message: "<red>Your flight time has run out.</red>"

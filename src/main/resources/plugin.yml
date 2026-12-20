@@ -9,6 +9,7 @@ softdepend:
   - VaultUnlocked
   - EzEconomy
   - TeamsAPI
+  - EzCountdown
 commands:
   flyvoucher:
     description: Give configurable fly vouchers to players

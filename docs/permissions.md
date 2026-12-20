@@ -36,7 +36,7 @@ Additional reward nodes can be defined under `auto-flight-rewards.permission-nod
 
 ## Particle permissions
 
-Each particle entry in `particle-shop-gui.yml` can require a permission before the player
+Each trail in `trails.yml` can require a permission before the player
 can purchase or equip it. By convention, these follow the pattern `ezflytime.particles.<id>`.
 
 ## Usage notes

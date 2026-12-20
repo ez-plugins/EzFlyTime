@@ -216,6 +216,10 @@ public class StartupBootstrap {
             pm.reloadConfig();
         }
 
+        if (registry.getParticleShopGUI() != null) {
+            registry.getParticleShopGUI().reload();
+        }
+
         VoucherGUI gui = registry.getVoucherGUI();
         if (gui != null) {
             gui.reload();

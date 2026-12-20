@@ -5,6 +5,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-20
+
+### Added
+
+- **Trail menu.** `/flyparticles` is now one menu to buy, equip and unequip trails: it shows the
+  player's balance, what is still missing for a trail, an "Equipped" marker with glint and a
+  button to turn the trail off. Purchases are equipped immediately. Layout and texts are in
+  `particle-shop-gui.yml`.
+- **Seven bundled trails** in the new `trails.yml` (Cloud, Sparkle, Rainbow, Inferno, Angel, Void,
+  VIP), usable without copying anything. `default-trail` picks what players see before they choose.
+  The old `basic`, `sparkle` and `vip` ids keep working, so existing unlocks are preserved.
+- **EzCountdown integration** (`integrations.ezcountdown`): when EzCountdown is installed the
+  remaining flight time is shown with its displays as a private per-player countdown.
+
+### Fixed
+
+- **`flight.auto-fly-on-join` now also works when a player joins on the ground.** In 3.1.0 only
+  players who joined while airborne started flying; grounded players still had to re-toggle flight.
+  Players with remaining fly time now start flying immediately on join (not in Spectator mode).
+- Equipping or buying a particle in the shop had no visible effect: the spawner ignored the
+  player's selection, and owning any particle hid the default trail. Trails now render the
+  player's selected trail.
+
+### Changed
+
+- Shop entries and `particle-definitions` moved from `particles.yml` to `trails.yml`;
+  `particles.yml` only holds the fallback effects.
+- Listings and documentation refreshed with new in-game screenshots and a section on running
+  EzFlyTime next to CMI / Essentials (`commands.override-conflicts`).
+
 ## [3.1.0] - 2026-12-14
 
 ### Added

@@ -8,6 +8,7 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -23,12 +24,14 @@ public class ParticleSpawner {
     private final EzFlyTimePlugin plugin;
     private final ParticleConfig cfg;
     private final ParticleTrailManager trailManager;
+    private final TrailRegistry trails;
     private final Random random = new Random();
     private final Map<UUID, Location> lastLocations = new HashMap<>();
     private final Map<UUID, Long> lastLocationTimes = new HashMap<>();
 
-    public ParticleSpawner(EzFlyTimePlugin plugin, ParticleConfig cfg, ParticleTrailManager trailManager) {
+    public ParticleSpawner(EzFlyTimePlugin plugin, ParticleConfig cfg, ParticleTrailManager trailManager, TrailRegistry trails) {
         this.plugin = plugin;
+        this.trails = trails;
         this.cfg = cfg;
         this.trailManager = trailManager;
     }
@@ -77,28 +80,32 @@ public class ParticleSpawner {
         double spread = cfg.getConfig().getDouble("advanced.spread", 0.7);
         int maxParticlesPerTick = cfg.getConfig().getInt("advanced.performance.max-particles-per-tick", 50);
 
-        // fetch unlocked particles for this player (if manager available)
+        // look up the player's unlocked trails (if the manager is available)
         com.ezflytime.particles.UnlockedParticlesManager unlockedManager = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getUnlockedParticlesManager() : null;
-        java.util.Set<String> unlockedSet = null;
-        if (unlockedManager != null) {
-            try {
-                unlockedSet = unlockedManager.getUnlocked(player.getUniqueId());
-            } catch (Throwable t) {
-                unlockedSet = null;
-            }
-        }
-
         int totalParticlesSpawned = 0;
         trailManager.updatePlayerTrails(player, playerLocation, cfg);
+
+        // A selected / default trail from trails.yml wins; without one the legacy particles.yml
+        // effects are used so existing configurations keep working.
+        TrailRegistry.Trail trail = trails != null ? trails.resolveActive(player, unlockedManager) : null;
+        if (trail != null) {
+            for (String effectKey : trail.getEffects().getKeys(false)) {
+                if (totalParticlesSpawned >= maxParticlesPerTick) break;
+                ConfigurationSection effect = trail.getEffects().getConfigurationSection(effectKey);
+                if (effect == null || !shouldSpawnEffect(player, effectKey, effect, true, horizontalSpeed, playerLocation.getY())) continue;
+                totalParticlesSpawned += spawnParticleEffect(player, effect, playerLocation, velocity, spawnDistance, spread, horizontalSpeed);
+            }
+            return;
+        }
 
         String[] effectKeys = {"primary", "secondary", "tertiary", "wing-trail", "speed-boost", "ground-effect", "sonic-boom", "magic-aura"};
         for (String effectKey : effectKeys) {
             if (totalParticlesSpawned >= maxParticlesPerTick) break;
-            boolean shouldSpawn = shouldSpawnEffect(player, effectKey, horizontalSpeed, playerLocation.getY(), unlockedSet);
-            if (shouldSpawn) {
-                int spawned = spawnParticleEffect(player, effectKey, playerLocation, velocity, spawnDistance, spread, horizontalSpeed);
-                totalParticlesSpawned += spawned;
-                if (cfg.getConfig().getBoolean("particles." + effectKey + ".trail.enabled", false)) {
+            ConfigurationSection effect = cfg.getConfig().getConfigurationSection("particles." + effectKey);
+            if (effect == null) continue;
+            if (shouldSpawnEffect(player, effectKey, effect, effectKey.equals("primary"), horizontalSpeed, playerLocation.getY())) {
+                totalParticlesSpawned += spawnParticleEffect(player, effect, playerLocation, velocity, spawnDistance, spread, horizontalSpeed);
+                if (effect.getBoolean("trail.enabled", false)) {
                     trailManager.addToTrail(playerId, effectKey, playerLocation);
                 }
             }
@@ -151,20 +158,11 @@ public class ParticleSpawner {
         }
     }
 
-    private boolean shouldSpawnEffect(Player player, String effectKey, double speed, double height, java.util.Set<String> unlockedSet) {
-        if (!cfg.getConfig().getBoolean("particles." + effectKey + ".enabled", effectKey.equals("primary"))) return false;
-
-        // If an unlocked-particles manager is present and the player has any unlocked entries,
-        // require the effectKey to be unlocked or the player to have the specific permission.
-        if (unlockedSet != null && !unlockedSet.isEmpty()) {
-            String particlePermission = "ezflytime.particles." + effectKey;
-            if (!unlockedSet.contains(effectKey) && !player.hasPermission(particlePermission)) {
-                return false;
-            }
-        }
+    private boolean shouldSpawnEffect(Player player, String effectKey, ConfigurationSection effect, boolean enabledByDefault, double speed, double height) {
+        if (!effect.getBoolean("enabled", enabledByDefault)) return false;
 
         // Optional: require the player to be sprinting for this effect
-        if (cfg.getConfig().getBoolean("particles." + effectKey + ".require-sprinting", false)) {
+        if (effect.getBoolean("require-sprinting", false)) {
             // Some servers/flight modes do not set the player's sprint flag while flying.
             // Consider the player sprinting when either the sprint flag is set or their
             // horizontal velocity exceeds a configurable sprint detection threshold.
@@ -178,49 +176,45 @@ public class ParticleSpawner {
             String speedBoostPerm = cfg.getConfig().getString("permissions.speed-boost", "");
             if (!speedBoostPerm.isEmpty() && !player.hasPermission(speedBoostPerm)) return false;
         }
-        double minSpeed = cfg.getConfig().getDouble("particles." + effectKey + ".min-speed", 0.0);
-        if (speed < minSpeed) return false;
-        if (effectKey.equals("ground-effect")) {
-            double maxHeight = cfg.getConfig().getDouble("particles." + effectKey + ".max-height", 10.0);
-            if (height > maxHeight) return false;
-        }
+        if (speed < effect.getDouble("min-speed", 0.0)) return false;
+        if (effectKey.equals("ground-effect") && height > effect.getDouble("max-height", 10.0)) return false;
         return true;
     }
 
-    private int spawnParticleEffect(Player player, String effectKey, Location location, Vector velocity, double spawnDistance, double spread, double speed) {
-        String particleTypeStr = cfg.getConfig().getString("particles." + effectKey + ".type", "FLAME");
+    private int spawnParticleEffect(Player player, ConfigurationSection effect, Location location, Vector velocity, double spawnDistance, double spread, double speed) {
+        String particleTypeStr = effect.getString("type", "FLAME");
         Particle particleType;
         try { particleType = Particle.valueOf(particleTypeStr.toUpperCase()); } catch (IllegalArgumentException e) { plugin.getLogger().warning("Invalid particle type: " + particleTypeStr + ". Using FLAME."); particleType = Particle.FLAME; }
 
-        int baseCount = cfg.getConfig().getInt("particles." + effectKey + ".count", 5);
-        double baseSpeed = cfg.getConfig().getDouble("particles." + effectKey + ".speed", 0.1);
-        boolean speedResponsive = cfg.getConfig().getBoolean("particles." + effectKey + ".speed-responsive", false);
+        int baseCount = effect.getInt("count", 5);
+        double baseSpeed = effect.getDouble("speed", 0.1);
+        boolean speedResponsive = effect.getBoolean("speed-responsive", false);
         int count = baseCount;
         if (speedResponsive && speed > 0.1) count = (int) Math.min(baseCount * 2, baseCount * (1 + speed * 5));
 
         // If player is sprinting (by speed) and a sprint-specific particle type is configured, use it
         double sprintDetect = cfg.getConfig().getDouble("advanced.sprint-threshold", 0.18);
         if (speed >= sprintDetect) {
-            String sprintType = cfg.getConfig().getString("particles." + effectKey + ".sprint-type", null);
+            String sprintType = effect.getString("sprint-type", null);
             if (sprintType != null && !sprintType.isEmpty()) {
                 try {
                     Particle sprintParticle = Particle.valueOf(sprintType.toUpperCase());
                     particleType = sprintParticle;
                 } catch (IllegalArgumentException ignored) {
-                    plugin.getLogger().warning("Invalid sprint-type for particles." + effectKey + ": " + sprintType + ". Using default type.");
+                    plugin.getLogger().warning("Invalid sprint-type for particles." + effect.getName() + ": " + sprintType + ". Using default type.");
                 }
             }
         }
 
         // Debug information for spawn (helps identify unexpected white smoke fallbacks)
-        double effectSpread = cfg.getConfig().getDouble("particles." + effectKey + ".spread", spread);
-        plugin.debug(String.format("Spawning particle effect '%s' type=%s count=%d speed=%s sprintDetect=%.2f spread=%s", effectKey, particleType.name(), count, baseSpeed, sprintDetect, effectSpread));
+        double effectSpread = effect.getDouble("spread", spread);
+        plugin.debug(String.format("Spawning particle effect '%s' type=%s count=%d speed=%s sprintDetect=%.2f spread=%s", effect.getName(), particleType.name(), count, baseSpeed, sprintDetect, effectSpread));
 
-        double offsetX = cfg.getConfig().getDouble("particles." + effectKey + ".offset.x", 0.5);
-        double offsetY = cfg.getConfig().getDouble("particles." + effectKey + ".offset.y", 0.0);
-        double offsetZ = cfg.getConfig().getDouble("particles." + effectKey + ".offset.z", 0.5);
+        double offsetX = effect.getDouble("offset.x", 0.5);
+        double offsetY = effect.getDouble("offset.y", 0.0);
+        double offsetZ = effect.getDouble("offset.z", 0.5);
 
-        boolean directional = cfg.getConfig().getBoolean("particles." + effectKey + ".directional", false);
+        boolean directional = effect.getBoolean("directional", false);
         Location spawnLocation = location.clone();
         if (directional && speed > 0.1) {
             // prefer movement direction from velocity when available, otherwise use player facing
@@ -230,7 +224,7 @@ public class ParticleSpawner {
             } else {
                 direction = player.getLocation().getDirection().clone().normalize();
             }
-            if (effectKey.equals("wing-trail")) direction.multiply(-1);
+            if (effect.getName().equals("wing-trail")) direction.multiply(-1);
             spawnLocation.add(direction.multiply(spawnDistance > 0 ? spawnDistance : 0.5));
         } else if (spawnDistance > 0) {
             Vector direction = velocity.clone().normalize().multiply(-spawnDistance);
@@ -240,10 +234,10 @@ public class ParticleSpawner {
         if (effectSpread > 0) spawnLocation.add((random.nextDouble() - 0.5) * effectSpread, (random.nextDouble() - 0.5) * effectSpread, (random.nextDouble() - 0.5) * effectSpread);
 
         if (particleType == Particle.REDSTONE) {
-            int red = cfg.getConfig().getInt("particles." + effectKey + ".color.red", 255);
-            int green = cfg.getConfig().getInt("particles." + effectKey + ".color.green", 100);
-            int blue = cfg.getConfig().getInt("particles." + effectKey + ".color.blue", 0);
-            float size = (float) cfg.getConfig().getDouble("particles." + effectKey + ".size", 1.0);
+            int red = effect.getInt("color.red", 255);
+            int green = effect.getInt("color.green", 100);
+            int blue = effect.getInt("color.blue", 0);
+            float size = (float) effect.getDouble("size", 1.0);
             Color color = Color.fromRGB(red, green, blue);
             Particle.DustOptions dustOptions = new Particle.DustOptions(color, size);
             player.getWorld().spawnParticle(particleType, spawnLocation, count, offsetX, offsetY, offsetZ, baseSpeed, dustOptions);

@@ -14,6 +14,20 @@ nav_order: 6
   player and flagged to operators. Check the console and the
   `ezflytime.notify` permission group.
 
+### Players must run `/fly` again after relogging
+
+Flight is always *allowed* while time remains, but players still have to double-tap jump.
+Set `flight.auto-fly-on-join: true` to make players with fly time start flying as soon as
+they join (also when they spawn on the ground).
+
+### `/fly` is handled by CMI, Essentials or another plugin
+
+When two plugins register the same command, the last one wins. Set
+`commands.override-conflicts: true` and restart: EzFlyTime then takes over `/fly` and
+`/flytime` once all plugins have loaded (the console logs `Took over /fly from another plugin`).
+`/ezflytime:fly` always works. If you hide commands with PlHide or similar, make sure `/fly` is
+not hidden there, and disable the command or alias in the other plugin too if you can.
+
 ### Flight stops unexpectedly
 
 - Verify that `max-single-flight-seconds` in `config.yml` is not set too low.

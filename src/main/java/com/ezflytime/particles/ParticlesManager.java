@@ -11,17 +11,21 @@ public class ParticlesManager {
     private final ParticleConfig config;
     private final ParticleTrailManager trailManager;
     private final ParticleSpawner spawner;
+    private final TrailRegistry trails;
 
     public ParticlesManager(EzFlyTimePlugin plugin) {
         this.plugin = plugin;
         this.config = new ParticleConfig(plugin);
         this.trailManager = new ParticleTrailManager(plugin);
-        this.spawner = new ParticleSpawner(plugin, config, trailManager);
+        this.trails = new TrailRegistry(plugin);
+        this.spawner = new ParticleSpawner(plugin, config, trailManager, trails);
     }
 
     // ParticleTrail is a top-level class in the same package; ParticlesManager delegates trail handling
 
-    public void reloadConfig() { config.reload(); }
+    public void reloadConfig() { config.reload(); trails.load(); }
+
+    public TrailRegistry getTrails() { return trails; }
 
     public boolean isEnabled() { return spawner.isEnabled(); }
 

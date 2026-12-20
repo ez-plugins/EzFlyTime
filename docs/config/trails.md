@@ -1,0 +1,52 @@
+---
+title: trails.yml
+parent: Configuration
+nav_order: 3
+---
+
+Defines the flight trails players can pick and buy with `/flyparticles`. Located at
+`plugins/EzFlyTime/trails.yml`. EzFlyTime ships seven ready-made trails, so nothing has to be
+copied or downloaded: `basic` (free default), `sparkle`, `rainbow`, `inferno`, `angel`, `void`
+and `vip`.
+
+---
+
+## Structure
+
+```yaml
+default-trail: basic     # trail for players who did not pick one; "" = use particles.yml
+
+trails:
+  inferno:
+    name: "&6Inferno"            # menu name, supports & colors
+    material: BLAZE_POWDER       # menu icon
+    description:
+      - "&7Flames, smoke and lava sparks."
+    price: 750                   # Vault price, 0 = free
+    # permission: ezflytime.particles.inferno
+    effects:
+      flames:
+        type: FLAME
+        count: 10
+        speed: 0.03
+        offset: {x: 0.25, y: 0.2, z: 0.25}
+      smoke:
+        type: SMOKE_LARGE
+        count: 2
+```
+
+Every entry under `effects` takes the same options as an effect in [`particles.yml`](particles)
+(`type`, `count`, `speed`, `offset`, `min-speed`, `require-sprinting`, and `color` / `size` for
+`REDSTONE` dust). A trail can have as many effects as you like.
+
+## Who can use a trail
+
+A player can equip a trail when it is free, when they bought it in the menu, or when they have its
+permission (`permission`, default `ezflytime.particles.<id>`). Players keep their purchases and their
+selected trail across restarts. Existing unlocks of the old `basic`, `sparkle` and `vip` entries
+keep working because the ids did not change.
+
+## Adding your own trail
+
+Copy a block, change the id, name and effects, then run `/ezflytime reload`. The menu grows
+automatically, the layout and texts are in [`particle-shop-gui.yml`](particle-shop-gui).

@@ -166,7 +166,7 @@ flight:
 | `allow-spectator-bypass` | When `true`, Spectator-mode players are treated as having unlimited flight. Requires `ezflytime.bypass.spectator`. |
 | `max-single-flight-seconds` | Maximum seconds for a single uninterrupted flight session. `0` disables the cap. Override per-player with `ezflytime.maxsingle.bypass`. |
 | `preserve-on-death` | When `true`, flight is restored after a player dies and respawns. |
-| `auto-fly-on-join` | When `true`, players with remaining fly time who join in the air start flying immediately. Default `false`. |
+| `auto-fly-on-join` | When `true`, players with remaining fly time start flying immediately when they join, also when standing on the ground (not in Spectator mode). Default `false`. |
 
 ### Commands
 
