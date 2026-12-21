@@ -4,6 +4,12 @@ import com.ezflytime.EzFlyTimePlugin;
 import com.ezflytime.storage.FlyTimeStorage;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import java.util.HashSet;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -27,6 +33,12 @@ import com.ezflytime.particles.ParticlesManager;
 public class FlyTimeManager implements Listener {
 
     private final EzFlyTimePlugin plugin;
+    private final Set<UUID> managedFlight = new HashSet<>();
+    private final Set<UUID> freeClaimFlight = new HashSet<>();
+    private final Set<UUID> suspendedFlight = new HashSet<>();
+    private final FlightRestrictions restrictions;
+    private final boolean warningsEnabled;
+    private final Set<Integer> warningThresholds;
     private final Map<UUID, Integer> remainingSeconds = new HashMap<>();
     private final Map<UUID, Boolean> activelyFlying = new HashMap<>();
     // Tracks the remaining seconds at the start of the active flight session
@@ -55,6 +67,12 @@ public class FlyTimeManager implements Listener {
         this.particlesManager = plugin.getServiceRegistry().getParticlesManager();
         this.activationMode = parseActivationMode(plugin.getConfig().getString("flight.activation-mode", "NORMAL"));
         this.preserveFlightOnDeath = plugin.getConfig().getBoolean("flight.preserve-on-death", true);
+        warningsEnabled = plugin.getConfig().getBoolean("flight.low-time-warnings.enabled", true);
+        warningThresholds = new HashSet<>(plugin.getConfig().contains("flight.low-time-warnings.thresholds-seconds")
+                ? plugin.getConfig().getIntegerList("flight.low-time-warnings.thresholds-seconds")
+                : java.util.Arrays.asList(60, 10));
+        restrictions = new FlightRestrictions(plugin, this);
+        plugin.getServer().getPluginManager().registerEvents(restrictions, plugin);
         loadData();
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }
@@ -101,6 +119,13 @@ public class FlyTimeManager implements Listener {
 
         // If new time is 0, revoke flight regardless of whether player is actively flying
         if (seconds <= 0) {
+            if (hasFreeClaimFlight(player)) {
+                remainingSeconds.remove(uuid);
+                return;
+            }
+            restrictions.protectLanding(player);
+            managedFlight.remove(uuid);
+            suspendedFlight.remove(uuid);
             countdownBridge.hide(uuid);
             player.setFlying(false);
             player.setAllowFlight(false);
@@ -167,8 +192,115 @@ public class FlyTimeManager implements Listener {
         }
     }
 
+    public void restoreRestrictions(FlyTimeManager previous) {
+        restrictions.restoreCooldowns(previous.restrictions);
+        managedFlight.addAll(previous.managedFlight);
+        suspendedFlight.addAll(previous.suspendedFlight);
+        freeClaimFlight.addAll(previous.freeClaimFlight);
+        Set<UUID> restore = new HashSet<>(managedFlight);
+        restore.addAll(freeClaimFlight);
+        for (UUID id : restore) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null) reconcileRestrictions(player, player.getLocation());
+        }
+    }
+
+    public boolean startPlayerFlight(Player player) {
+        reconcileFreeClaimFlight(player, player.getLocation());
+        if (!restrictions.allows(player, player.getLocation())) return false;
+        enableFlight(player);
+        player.setFlying(true);
+        resumeCountdown(player);
+        return true;
+    }
+
+    public void stopPlayerFlight(Player player) {
+        UUID id = player.getUniqueId();
+        managedFlight.remove(id);
+        suspendedFlight.remove(id);
+        if (isFlightEngaged(player)) restrictions.protectLanding(player);
+        player.setFlying(false);
+        player.setAllowFlight(false);
+        pauseCountdown(player);
+    }
+
+    void reconcileRestrictions(Player player, Location location) {
+        UUID id = player.getUniqueId();
+        reconcileFreeClaimFlight(player, location);
+        if (!managedFlight.contains(id)) return;
+        boolean allowed = restrictions.allows(player, location);
+        if (!allowed && suspendedFlight.add(id)) {
+            if (isFlightEngaged(player)) restrictions.protectLanding(player);
+            player.setFlying(false);
+            player.setAllowFlight(false);
+            if (activationMode == ActivationMode.DOUBLE_JUMP_ELYTRA && FlightSupport.supportsGliding()) {
+                FlightSupport.setGliding(player, false);
+            }
+            markInactive(player);
+            player.sendMessage(plugin.getMessage("messages.flight-restricted"));
+        } else if (allowed && suspendedFlight.remove(id)) {
+            if (getRemainingSeconds(player) > 0 || hasUnlimitedFlight(player)) enableFlight(player);
+        }
+    }
+
+    private void reconcileFreeClaimFlight(Player player, Location location) {
+        UUID id = player.getUniqueId();
+        boolean eligible = restrictions.claimsActive() && restrictions.freeClaimFlight(player, location);
+        if (eligible && freeClaimFlight.add(id)) {
+            managedFlight.add(id);
+            if (suspendedFlight.remove(id) || !player.getAllowFlight()) player.setAllowFlight(true);
+        } else if (!eligible && freeClaimFlight.remove(id)) {
+            if (getRemainingSeconds(player) <= 0 && !hasUnlimitedFlight(player)) {
+                managedFlight.remove(id);
+                suspendedFlight.remove(id);
+                if (isFlightEngaged(player)) restrictions.protectLanding(player);
+                player.setFlying(false);
+                player.setAllowFlight(false);
+                markInactive(player);
+            }
+        }
+    }
+
+    public boolean hasFreeClaimFlight(Player player) {
+        return freeClaimFlight.contains(player.getUniqueId());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        if (event.getTo() != null) {
+            Player player = event.getPlayer();
+            Bukkit.getScheduler().runTask(plugin, () -> reconcileRestrictions(player, player.getLocation()));
+        }
+    }
+
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        reconcileRestrictions(event.getPlayer(), event.getPlayer().getLocation());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        freeClaimFlight.remove(id);
+        managedFlight.remove(id);
+        suspendedFlight.remove(id);
+        activelyFlying.remove(id);
+        sessionStartRemaining.remove(id);
+    }
+
     private void enableFlight(Player player) {
         UUID uuid = player.getUniqueId();
+        boolean alreadyManaged = !managedFlight.add(uuid);
+        if (!restrictions.allows(player, player.getLocation())) {
+            if (alreadyManaged && !suspendedFlight.contains(uuid)) {
+                reconcileRestrictions(player, player.getLocation());
+                return;
+            }
+            suspendedFlight.add(uuid);
+            markInactive(player);
+            return;
+        }
+        suspendedFlight.remove(uuid);
         debug("Enabling flight for %s (%s). Remaining: %d seconds.",
                 player.getName(), uuid, remainingSeconds.getOrDefault(uuid, 0));
         player.setAllowFlight(true);
@@ -184,11 +316,14 @@ public class FlyTimeManager implements Listener {
             return;
         }
         UUID uuid = player.getUniqueId();
+        managedFlight.remove(uuid);
+        suspendedFlight.remove(uuid);
         debug("Disabling flight for %s (%s). Remaining: %d seconds.",
                 player.getName(), uuid, remainingSeconds.getOrDefault(uuid, 0));
         com.ezflytime.config.ConfigManager cm = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getConfigManager() : null;
         boolean bypass = cm != null && cm.hasBypassUnlimitedFlight(player);
         if (!bypass && !hasUnlimitedFlight(player)) {
+            if (isFlightEngaged(player)) restrictions.protectLanding(player);
             player.setFlying(false);
             player.setAllowFlight(false);
             if (activationMode == ActivationMode.DOUBLE_JUMP_ELYTRA && FlightSupport.supportsGliding()) {
@@ -199,6 +334,7 @@ public class FlyTimeManager implements Listener {
     }
 
     private boolean hasUnlimitedFlight(Player player) {
+        if (hasFreeClaimFlight(player)) return true;
         com.ezflytime.config.ConfigManager cm = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getConfigManager() : null;
         // Global bypass (config + permission) overrides mode checks
         if (cm != null && cm.hasBypassUnlimitedFlight(player)) {
@@ -310,6 +446,14 @@ public class FlyTimeManager implements Listener {
         countdownTask = new BukkitRunnable() {
             @Override
             public void run() {
+                restrictions.expireCooldowns();
+                if (restrictions.claimsActive()) {
+                    for (Player online : Bukkit.getOnlinePlayers()) reconcileRestrictions(online, online.getLocation());
+                }
+                for (UUID id : new HashSet<>(suspendedFlight)) {
+                    Player player = Bukkit.getPlayer(id);
+                    if (player != null) reconcileRestrictions(player, player.getLocation());
+                }
                 for (Map.Entry<UUID, Integer> entry : new HashMap<>(remainingSeconds).entrySet()) {
                     UUID uuid = entry.getKey();
                     int seconds = entry.getValue();
@@ -338,6 +482,7 @@ public class FlyTimeManager implements Listener {
                         continue;
                     }
 
+                    reconcileRestrictions(player, player.getLocation());
                     boolean isActive = activelyFlying.getOrDefault(uuid, isFlightEngaged(player));
                     if (!isActive || !isFlightEngaged(player)) {
                         bossBarHandler.update(player, remainingSeconds.getOrDefault(uuid, seconds));
@@ -353,7 +498,11 @@ public class FlyTimeManager implements Listener {
                         continue;
                     }
 
+                    if (restrictions.airborneOnly() && player.isOnGround()) continue;
                     int updatedSeconds = seconds - 1;
+                    if (warningsEnabled && FlightTimeWarnings.shouldWarn(seconds, updatedSeconds, warningThresholds)) {
+                        player.sendMessage(plugin.getMessage("messages.flight-time-low").replace("{seconds}", String.valueOf(updatedSeconds)));
+                    }
                     remainingSeconds.put(uuid, updatedSeconds);
                     bossBarHandler.update(player, remainingSeconds.getOrDefault(uuid, 0));
                     actionBarHandler.update(player, remainingSeconds.getOrDefault(uuid, 0));
@@ -423,6 +572,7 @@ public class FlyTimeManager implements Listener {
         } catch (Exception ignored) {
         }
         HandlerList.unregisterAll(this);
+        HandlerList.unregisterAll(restrictions);
     }
 
     private void startAutoSaveTask() {
@@ -458,12 +608,13 @@ public class FlyTimeManager implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        reconcileRestrictions(player, player.getLocation());
         if (getRemainingSeconds(player) > 0) {
             enableFlight(player);
             if (plugin.getConfig().getBoolean("flight.auto-fly-on-join", false)) {
                 // Wait a tick so the player's join state (location, gamemode) is fully applied
                 Bukkit.getScheduler().runTask(plugin, () -> {
-                    if (!player.isOnline() || getRemainingSeconds(player) <= 0) {
+                    if (!player.isOnline() || getRemainingSeconds(player) <= 0 || !restrictions.allows(player, player.getLocation())) {
                         return;
                     }
                     player.setAllowFlight(true);
@@ -482,6 +633,9 @@ public class FlyTimeManager implements Listener {
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
+        if (restrictions.claimsActive()) {
+            Bukkit.getScheduler().runTask(plugin, () -> reconcileRestrictions(player, player.getLocation()));
+        }
         // Optionally preserve flight across death: mirror join behavior when enabled
         if (preserveFlightOnDeath && getRemainingSeconds(player) > 0) {
             // Use scheduler to ensure respawn state is fully applied before enabling flight
@@ -493,6 +647,12 @@ public class FlyTimeManager implements Listener {
     public void onPlayerToggleFlight(PlayerToggleFlightEvent event) {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
+
+        if (event.isFlying() && managedFlight.contains(uuid) && !restrictions.allows(player, player.getLocation())) {
+            event.setCancelled(true);
+            reconcileRestrictions(player, player.getLocation());
+            return;
+        }
 
         if (!remainingSeconds.containsKey(uuid)) {
             return;
@@ -520,10 +680,18 @@ public class FlyTimeManager implements Listener {
         });
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
+
+        restrictions.checkLanding(player);
+        Location to = event.getTo();
+        Location from = event.getFrom();
+        if (to != null && (from.getWorld() != to.getWorld() || from.getBlockX() != to.getBlockX()
+                || from.getBlockY() != to.getBlockY() || from.getBlockZ() != to.getBlockZ())) {
+            reconcileRestrictions(player, to);
+        }
 
         if (!remainingSeconds.containsKey(uuid)) {
             return;

@@ -1,0 +1,1 @@
+package me.ryanhamshire.GriefPrevention; import org.bukkit.Location; public class DataStore { public Claim claim; public Claim getClaimAt(Location l, boolean ignoreHeight, Claim cached) { return claim; } }

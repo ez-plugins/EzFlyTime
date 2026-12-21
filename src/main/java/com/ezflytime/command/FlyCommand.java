@@ -153,10 +153,8 @@ public class FlyCommand implements CommandExecutor, TabCompleter {
     }
     private void toggleFlight(Player player, FlyTimeManager flyTimeManager) {
         if (player.getAllowFlight()) {
-            player.setFlying(false);
-            player.setAllowFlight(false);
-            flyTimeManager.pauseCountdown(player);
-            if (hasUnlimitedFlight(player)) {
+            flyTimeManager.stopPlayerFlight(player);
+            if (hasUnlimitedFlight(player) || flyTimeManager.hasFreeClaimFlight(player)) {
                 player.sendMessage(plugin.getMessage("messages.flight-disabled-unlimited"));
             } else {
                 int seconds = flyTimeManager.getRemainingSeconds(player);
@@ -168,7 +166,7 @@ public class FlyCommand implements CommandExecutor, TabCompleter {
 
         ConfigManager cm = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getConfigManager() : null;
         boolean bypassTop = cm != null && cm.hasBypassUnlimitedFlight(player);
-        if (!bypassTop && !hasUnlimitedFlight(player)) {
+        if (!bypassTop && !flyTimeManager.hasFreeClaimFlight(player) && !hasUnlimitedFlight(player)) {
             int seconds = flyTimeManager.getRemainingSeconds(player);
             if (seconds <= 0) {
                 player.sendMessage(plugin.getMessage("messages.flight-no-time"));
@@ -176,28 +174,24 @@ public class FlyCommand implements CommandExecutor, TabCompleter {
             }
             boolean bypassInner = cm != null && cm.hasBypassUnlimitedFlight(player);
             if (bypassInner) {
-                enableFlight(player);
-                flyTimeManager.resumeCountdown(player);
+                if (!startFlight(player, flyTimeManager)) return;
                 player.sendMessage(plugin.getMessage("messages.flight-enabled-unlimited"));
                 return;
             }
-            enableFlight(player);
-            flyTimeManager.resumeCountdown(player);
+            if (!startFlight(player, flyTimeManager)) return;
             player.sendMessage(plugin.getMessage("messages.flight-enabled")
                     .replace("{time}", formatTime(seconds)));
             return;
         }
 
-        enableFlight(player);
-        flyTimeManager.resumeCountdown(player);
+        if (!startFlight(player, flyTimeManager)) return;
         player.sendMessage(plugin.getMessage("messages.flight-enabled-unlimited"));
     }
 
-    private void enableFlight(Player player) {
-        player.setAllowFlight(true);
-        if (!player.isFlying()) {
-            player.setFlying(true);
-        }
+    private boolean startFlight(Player player, FlyTimeManager manager) {
+        if (manager.startPlayerFlight(player)) return true;
+        player.sendMessage(plugin.getMessage("messages.flight-restricted"));
+        return false;
     }
 
     private boolean handleTimeManagementCommand(CommandSender sender, String[] args, String subCommand) {

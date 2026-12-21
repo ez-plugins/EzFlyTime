@@ -10,6 +10,10 @@ softdepend:
   - EzEconomy
   - TeamsAPI
   - EzCountdown
+  - WorldGuard
+  - SuperiorSkyblock2
+  - GriefPrevention
+  - Lands
 commands:
   flyvoucher:
     description: Give configurable fly vouchers to players
@@ -78,3 +82,7 @@ permissions:
   ezflytime.top:
     description: Allows viewing the top fly time leaderboard
     default: true
+
+  ezflytime.restrictions.bypass:
+    description: Bypass world, region, claim and combat flight restrictions
+    default: false

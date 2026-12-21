@@ -26,6 +26,7 @@ class FlyCommandTest extends CommandTestBase {
         when(player.getGameMode()).thenReturn(org.bukkit.GameMode.SURVIVAL);
 
         when(flyTimeManager.getRemainingSeconds(player)).thenReturn(300);
+        when(flyTimeManager.startPlayerFlight(player)).thenReturn(true);
 
         when(plugin.getMessage("messages.flight-enabled")).thenReturn("enabled {time}");
 
@@ -39,9 +40,7 @@ class FlyCommandTest extends CommandTestBase {
 
         // Assert
         assert result;
-        verify(player).setAllowFlight(true);
-        verify(player).setFlying(true);
-        verify(flyTimeManager).resumeCountdown(player);
+        verify(flyTimeManager).startPlayerFlight(player);
         verify(player).sendMessage("enabled 5m");
     }
 

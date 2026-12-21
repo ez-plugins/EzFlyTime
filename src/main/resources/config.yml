@@ -118,6 +118,38 @@ hide-voucher-nbt: true
 #   If false, bypass permission only allows flight when time is available
 flight:
   activation-mode: NORMAL # NORMAL or DOUBLE_JUMP_ELYTRA
+  low-time-warnings:
+    # Send a chat message when the active countdown reaches each threshold.
+    enabled: true
+    thresholds-seconds: [60, 10]
+  restrictions:
+    # Empty allowlist permits all worlds. The denylist takes precedence.
+    allowed-worlds: []
+    denied-worlds: []
+    worldguard:
+      # Requires WorldGuard 7. Set the ezflytime-fly region flag to deny to block flight.
+      enabled: false
+    claims:
+      # Grant flight without consuming time inside claims where the player is authorized.
+      free-flight: true
+      # Enabled providers restrict managed flight in their claims to authorized members.
+      # Wilderness remains subject to normal flight rules.
+      superiorskyblock2:
+        enabled: false
+      griefprevention:
+        enabled: false
+      lands:
+        enabled: false
+    combat:
+      # Block flight after dealing or receiving player damage.
+      enabled: false
+      cooldown-seconds: 15
+  safe-landing:
+    enabled: true
+    # Maximum time to protect against fall damage after flight is revoked.
+    timeout-seconds: 30
+  # When enabled, time is consumed only while flying above the ground.
+  airborne-only-consumption: false
   bypass-grants-unlimited: true
   # Treat players in CREATIVE as having unlimited flight by default. Set to false to disable.
   allow-creative-bypass: true

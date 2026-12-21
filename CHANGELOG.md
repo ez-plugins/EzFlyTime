@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.2.0] - Unreleased
+
+- Add optional SuperiorSkyblock2, GriefPrevention and Lands claim flight with member permission checks.
+- Add WorldGuard region flags, world restrictions, PvP cooldowns and safe landing protection.
+- Add configurable low-time warnings and airborne-only time consumption.
+- Add Brazilian Portuguese messages and improve custom language selection.
+
+
 All notable changes to EzFlyTime are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 

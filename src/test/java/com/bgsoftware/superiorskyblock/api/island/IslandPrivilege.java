@@ -1,0 +1,1 @@
+package com.bgsoftware.superiorskyblock.api.island; public class IslandPrivilege { public static IslandPrivilege getByNameOrNull(String name) { return name.equals("FLY") ? new IslandPrivilege() : null; } }
