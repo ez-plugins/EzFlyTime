@@ -130,13 +130,15 @@ jobs:
           modrinth-id: ezflytime
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           modrinth-featured: true
+          # Keep previous versions featured without requiring version edits.
+          modrinth-unfeature-mode: none
           name: "EzFlyTime ${{ steps.meta.outputs.version }}"
           version: "${{ steps.meta.outputs.version }}"
           version-type: release
           files: |
             target/EzFlyTime-${{ steps.meta.outputs.version }}.jar
           game-versions: ">=1.13"
-          game-versions-filter: release
+          game-version-filter: releases
           loaders: |
             bukkit
             spigot
