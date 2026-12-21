@@ -146,10 +146,14 @@ jobs:
             purpur
             folia
           changelog-file: release-notes.md
+          # SuperiorSkyblock2 and Lands have no Modrinth projects to reference.
           dependencies: |
             placeholderapi(optional)
             vaultunlocked(optional)
             teams-api(optional)
+            ezcountdown(optional)
+            worldguard(optional)
+            griefprevention(optional)
 
       # ──────────────────────────────────────────────────────────────────────
       #  8. DISCORD NOTIFICATION
