@@ -238,6 +238,7 @@ public class StartupBootstrap {
             FlyTimeStorage fts = registry.getFlyTimeStorage();
             FlyTimeManager newFtm = new FlyTimeManager(plugin, fts);
             newFtm.restoreState(remaining, activeStates);
+            newFtm.restoreRestrictions(ftm);
             newFtm.start();
             registry.setFlyTimeManager(newFtm);
 

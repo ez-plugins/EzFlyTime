@@ -35,6 +35,11 @@ public class EzFlyTimePlugin extends JavaPlugin {
 
 
     @Override
+    public void onLoad() {
+        com.ezflytime.flight.WorldGuardHook.registerFlag(this);
+    }
+
+    @Override
     public void onEnable() {
         // Delegate startup to bootstrap (config + economy initialisation moved there)
         this.serviceRegistry = new ServiceRegistry();

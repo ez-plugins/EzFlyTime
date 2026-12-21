@@ -1,4 +1,6 @@
 messages:
+  flight-time-low: '&eJe vliegtijd is bijna op. Nog {seconds} seconden.'
+  flight-restricted: '&cVliegen is hier of tijdens gevechten niet beschikbaar.'
   prefix: '&6[EzFlyTime]&r '
   usage: '&cGebruik: /flyvoucher give <speler> <voucherId> [aantal]'
   no-permission: '&cJe hebt geen toestemming om dit commando te gebruiken.'

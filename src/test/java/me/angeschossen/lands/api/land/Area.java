@@ -1,0 +1,1 @@
+package me.angeschossen.lands.api.land; import java.util.UUID; import me.angeschossen.lands.api.flags.type.RoleFlag; public class Area { public UUID owner; public boolean trusted, fly; public UUID getOwnerUID() { return owner; } public boolean isTrusted(UUID id) { return trusted; } public boolean hasRoleFlag(UUID id, RoleFlag flag) { return fly; } }

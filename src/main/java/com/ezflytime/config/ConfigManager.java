@@ -216,7 +216,7 @@ public class ConfigManager {
             String path = lang;
             if (!path.startsWith("messages/")) {
                 if (path.startsWith("messages_")) {
-                    path = "messages/" + path.substring("messages_".length());
+                    path = "messages/" + path;
                 } else {
                     path = "messages/" + path;
                 }
@@ -234,6 +234,7 @@ public class ConfigManager {
                 messageConfig = englishMessageConfig;
             } else {
                 messageConfig = loadLanguageFile(languageCode);
+                if (messageConfig == null) messageConfig = englishMessageConfig;
             }
         }
     }
@@ -287,30 +288,18 @@ public class ConfigManager {
             return "en";
         }
         String normalized = languageSetting.toLowerCase(Locale.ROOT).trim();
-        if (normalized.startsWith("nl") || normalized.contains("dutch")) {
-            return "nl";
-        }
-        if (normalized.startsWith("es") || normalized.contains("spanish")) {
-            return "es";
-        }
-        if (normalized.startsWith("de") || normalized.contains("german")) {
-            return "de";
-        }
-        if (normalized.startsWith("fr") || normalized.contains("french")) {
-            return "fr";
-        }
-        if (normalized.startsWith("ru") || normalized.contains("russian")) {
-            return "ru";
-        }
-        if (normalized.startsWith("tr") || normalized.contains("turkish")) {
-            return "tr";
-        }
-        if (normalized.startsWith("zh") || normalized.contains("chinese") || normalized.contains("cn")) {
-            return "zh";
-        }
-        // If we don't explicitly recognize it, return the raw normalized value so it can be used
-        // to load messages/messages_<value>.yml (this allows custom language codes)
-        return normalized;
+        return switch (normalized) {
+            case "dutch" -> "nl";
+            case "spanish" -> "es";
+            case "german" -> "de";
+            case "french" -> "fr";
+            case "russian" -> "ru";
+            case "turkish" -> "tr";
+            case "chinese", "cn" -> "zh";
+            case "portuguese" -> "pt";
+            case "english" -> "en";
+            default -> normalized;
+        };
     }
 
     public String resolveStorageBackend() {

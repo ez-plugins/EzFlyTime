@@ -1,0 +1,1 @@
+package me.angeschossen.lands.api; import org.bukkit.Location; import org.bukkit.plugin.Plugin; import me.angeschossen.lands.api.land.Area; public class LandsIntegration { public static Area area; public static LandsIntegration of(Plugin p) { return new LandsIntegration(); } public Area getArea(Location l) { return area; } }

@@ -240,3 +240,17 @@ All projects: <https://modrinth.com/user/Shadow48402>
 - Documentation: <https://ez-plugins.github.io/EzFlyTime/>
 - GitHub (source & issues): <https://github.com/ez-plugins/EzFlyTime>
 - Modrinth: <https://modrinth.com/plugin/ezflytime>
+
+
+### Flight restrictions and translations in 3.2.0
+
+Enable optional SuperiorSkyblock2, GriefPrevention or Lands support under
+`flight.restrictions.claims`. Authorized players can fly free in claims when
+`free-flight: true`. SuperiorSkyblock2 checks island membership and FLY privilege.
+WorldGuard region flags, world lists, PvP cooldowns, safe landing, low-time
+warnings and airborne-only consumption are also configurable.
+
+Select `language: pt` for Brazilian Portuguese. For custom messages, copy
+`plugins/EzFlyTime/messages/messages_en.yml` to `messages_custom.yml` in the
+same folder, edit values and set `language: custom`. Run `/ezflytime reload`.
+Missing messages fall back to English.

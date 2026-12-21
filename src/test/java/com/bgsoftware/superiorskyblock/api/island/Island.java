@@ -1,0 +1,1 @@
+package com.bgsoftware.superiorskyblock.api.island; import com.bgsoftware.superiorskyblock.api.wrappers.SuperiorPlayer; public class Island { public boolean member, fly; public boolean isMember(SuperiorPlayer p) { return member; } public boolean hasPermission(SuperiorPlayer p, IslandPrivilege f) { return fly; } }

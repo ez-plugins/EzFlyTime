@@ -1,4 +1,6 @@
 messages:
+  flight-time-low: '&eQueda poco tiempo de vuelo. Quedan {seconds} segundos.'
+  flight-restricted: '&cEl vuelo no está disponible aquí o durante el combate.'
   prefix: '&6[EzFlyTime]&r '
   usage: '&cUso: /flyvoucher give <jugador> <voucherId> [cantidad]'
   no-permission: '&cNo tienes permiso para usar este comando.'

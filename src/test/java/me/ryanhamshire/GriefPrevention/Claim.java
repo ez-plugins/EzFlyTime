@@ -1,0 +1,1 @@
+package me.ryanhamshire.GriefPrevention; import java.util.UUID; public class Claim { public boolean trusted; public boolean hasExplicitPermission(UUID id, ClaimPermission permission) { return trusted && permission == ClaimPermission.Build; } }

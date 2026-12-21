@@ -1,4 +1,6 @@
 messages:
+  flight-time-low: '&eUçuş süreniz azalıyor. {seconds} saniye kaldı.'
+  flight-restricted: '&cBurada veya savaş sırasında uçuş kullanılamaz.'
   prefix: '&6[EzFlyTime]&r '
   usage: '&cKullanım: /flyvoucher give <oyuncu> <voucherId> [miktar]'
   no-permission: '&cBu komutu kullanmak için izniniz yok.'
