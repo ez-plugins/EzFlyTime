@@ -16,6 +16,8 @@ EzFlyTime ships with these message files out of the box:
 | `ru` | Russian |
 | `tr` | Turkish |
 | `zh` | Chinese |
+| `de` | German |
+| `pt` | Brazilian Portuguese |
 
 ## Changing the language
 

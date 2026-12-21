@@ -22,6 +22,7 @@ nav_order: 4
 | `ezflytime.notify` | `op` | Receive voucher duplicate-redemption alerts |
 | `ezflytime.update` | `op` | Receive in-game update notifications |
 | `ezflytime.teams.fly.bypass` | `false` | Exempt from TeamsAPI `claimed-chunks-only` flight restriction |
+| `ezflytime.restrictions.bypass` | `false` | Bypass world, region, claim and combat flight restrictions |
 
 ## Auto-flight reward permissions
 
