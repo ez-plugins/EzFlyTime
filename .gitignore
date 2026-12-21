@@ -8,3 +8,6 @@ target/
 # Raw in-game screenshots and the local helper that builds the listing images
 listings/images/raw/
 listings/images/make_images.py
+
+# Local release artifacts
+/release/
