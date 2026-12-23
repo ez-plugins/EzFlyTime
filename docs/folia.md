@@ -3,8 +3,6 @@ title: Folia support
 nav_order: 9
 ---
 
-# Folia support
-
 EzFlyTime supports Folia and forks that implement the Paper/Folia scheduler APIs. The same jar also runs on Bukkit, Spigot and Paper.
 
 On Folia, the global scheduler coordinates periodic work and the entity scheduler handles player flight, countdowns and player-specific actions as players move between regions. Other server platforms use the Bukkit scheduler.
