@@ -30,8 +30,8 @@ public class ServiceRegistry {
     private com.ezflytime.update.SpigotUpdateChecker updateChecker;
     private com.ezflytime.update.UpdateCheckResult updateCheckResult;
     private com.ezflytime.config.ConfigManager configManager;
-    private net.milkbowl.vault.economy.Economy economy;
-    private final Set<UUID> maxSingleBypassPlayers = new HashSet<>();
+    private com.ezflytime.economy.EconomyAccess economy;
+    private final Set<UUID> maxSingleBypassPlayers = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private com.ezflytime.teams.TeamsIntegration teamsIntegration;
 
     public FlyTimeStorage getFlyTimeStorage() {
@@ -165,11 +165,11 @@ public class ServiceRegistry {
         this.configManager = configManager;
     }
 
-    public net.milkbowl.vault.economy.Economy getEconomy() {
+    public com.ezflytime.economy.EconomyAccess getEconomy() {
         return economy;
     }
 
-    public void setEconomy(net.milkbowl.vault.economy.Economy economy) {
+    public void setEconomy(com.ezflytime.economy.EconomyAccess economy) {
         this.economy = economy;
     }
 

@@ -84,7 +84,7 @@ class FlyVoucherCommandTest extends CommandTestBase {
         when(voucher.getDisplayName()).thenReturn("Basic");
 
         net.milkbowl.vault.economy.Economy econ = mock(net.milkbowl.vault.economy.Economy.class);
-        when(serviceRegistry.getEconomy()).thenReturn(econ);
+        when(serviceRegistry.getEconomy()).thenReturn(new com.ezflytime.economy.VaultEconomyAccess(econ));
         when(econ.getBalance(player)).thenReturn(0.0);
         when(econ.currencyNamePlural()).thenReturn("dollars");
 
@@ -119,8 +119,10 @@ class FlyVoucherCommandTest extends CommandTestBase {
         when(voucher.createItems(1)).thenReturn(new org.bukkit.inventory.ItemStack[0]);
 
         net.milkbowl.vault.economy.Economy econ = mock(net.milkbowl.vault.economy.Economy.class);
-        when(serviceRegistry.getEconomy()).thenReturn(econ);
+        when(serviceRegistry.getEconomy()).thenReturn(new com.ezflytime.economy.VaultEconomyAccess(econ));
         when(econ.getBalance(player)).thenReturn(10.0);
+        when(econ.withdrawPlayer(player, 2.5)).thenReturn(new net.milkbowl.vault.economy.EconomyResponse(
+                2.5, 7.5, net.milkbowl.vault.economy.EconomyResponse.ResponseType.SUCCESS, null));
         when(econ.currencyNamePlural()).thenReturn("dollars");
 
         when(player.getInventory().addItem((org.bukkit.inventory.ItemStack[]) any()))

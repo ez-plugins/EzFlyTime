@@ -56,4 +56,21 @@ public class UnlockedParticlesManagerTest {
         assertTrue(manager2.isUnlocked(player, "primary"));
         assertTrue(manager2.getEquipped(player).contains("primary"));
     }
+
+    @Test
+    public void returnedSetsRemainStableAfterChanges() {
+        UnlockedParticlesManager manager = new UnlockedParticlesManager(
+                plugin, new YamlUnlockedParticlesStorage(plugin));
+        UUID player = UUID.randomUUID();
+        manager.unlock(player, "primary");
+        manager.select(player, "primary");
+        Set<String> unlocked = manager.getUnlocked(player);
+        Set<String> equipped = manager.getEquipped(player);
+
+        manager.unlock(player, "secondary");
+        manager.select(player, "secondary");
+        assertEquals(Set.of("primary"), unlocked);
+        assertEquals(Set.of("primary"), equipped);
+        assertThrows(UnsupportedOperationException.class, () -> unlocked.add("other"));
+    }
 }

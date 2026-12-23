@@ -46,6 +46,8 @@ public class CommandRegistrar {
             "Open particle selection",
             "/<command>",
             null));
+        COMMAND_METADATA.put("flyspeed", new CommandMetadata(
+                "Set managed flight speed", "/<command> <1-10|reset>", "ezflytime.speed"));
     }
 
     private final EzFlyTimePlugin plugin;
@@ -66,6 +68,9 @@ public class CommandRegistrar {
         com.ezflytime.command.FlyParticlesCommand flyParticlesCommand = new com.ezflytime.command.FlyParticlesCommand(plugin);
         registerCommand("flyparticles", flyParticlesCommand, flyParticlesCommand);
 
+        com.ezflytime.command.FlySpeedCommand speed = new com.ezflytime.command.FlySpeedCommand(plugin);
+        registerCommand("flyspeed", speed, speed);
+
         EzFlyTimeCommand ezFlyTimeCommand = new EzFlyTimeCommand(plugin);
         registerCommand("ezflytime", ezFlyTimeCommand, ezFlyTimeCommand);
 
@@ -73,7 +78,7 @@ public class CommandRegistrar {
 
         if (plugin.getConfig().getBoolean("commands.override-conflicts", false)) {
             // Run after all plugins have enabled so we win over e.g. CMI/Essentials
-            plugin.getServer().getScheduler().runTask(plugin, this::overrideConflictingCommands);
+            com.ezflytime.util.ServerScheduler.globalNext(plugin, this::overrideConflictingCommands);
         }
     }
 

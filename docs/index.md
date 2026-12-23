@@ -5,7 +5,7 @@ nav_order: 1
 ---
 
 EzFlyTime is a production-ready temporary flight plugin for Minecraft servers running
-Bukkit, Spigot, or Paper. It gives players limited, timed flight powered by
+Bukkit, Spigot, Paper, Folia, and compatible forks. It gives players limited, timed flight powered by
 vouchers, periodic rewards, and economy integration - with a polished boss bar,
 particle trails, and a configurable GUI shop.
 
@@ -34,6 +34,8 @@ particle trails, and a configurable GUI shop.
 | [Permissions](permissions) | Permission nodes and recommended role assignments |
 | [Messages & Localization](messages-localization) | Customize messages, add languages |
 | [Operations & Troubleshooting](operations-troubleshooting) | Common issues and tuning tips |
+| [Folia Support](folia) | Region scheduling and restart requirements |
+| [Setup Presets and Flight Speed](setup-presets-and-speed) | Presets, diagnostics and speed controls |
 
 ## Configuration Reference
 

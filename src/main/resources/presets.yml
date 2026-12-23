@@ -1,0 +1,27 @@
+# Settings applied by /ezflytime preset apply <name>.
+# Only the listed settings are changed. Existing vouchers and storage are preserved.
+survival:
+  flight.airborne-only-consumption: true
+  flight.safe-landing.enabled: true
+  flight.low-time-warnings.enabled: true
+  flight.restrictions.combat.enabled: true
+  flight.restrictions.combat.cooldown-seconds: 15
+  voucher-shop.enabled: true
+  auto-flight-rewards.enabled: false
+skyblock:
+  flight.airborne-only-consumption: true
+  flight.safe-landing.enabled: true
+  flight.low-time-warnings.enabled: true
+  flight.restrictions.claims.free-flight: true
+  flight.restrictions.claims.superiorskyblock2.enabled: true
+  flight.restrictions.combat.enabled: true
+  flight.restrictions.combat.cooldown-seconds: 15
+  voucher-shop.enabled: true
+  auto-flight-rewards.enabled: false
+creative:
+  flight.airborne-only-consumption: false
+  flight.safe-landing.enabled: true
+  flight.restrictions.combat.enabled: false
+  flight.allow-creative-bypass: true
+  voucher-shop.enabled: false
+  auto-flight-rewards.enabled: false

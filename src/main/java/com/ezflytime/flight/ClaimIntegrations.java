@@ -19,9 +19,9 @@ final class ClaimIntegrations {
     private final boolean griefPrevention;
     private final boolean lands;
     private final boolean freeFlight;
-    private final Set<String> failures = new HashSet<>();
-    private final Map<String, Object> landsApis = new HashMap<>();
-    private final Map<String, Method> methods = new HashMap<>();
+    private final Set<String> failures = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final Map<String, Object> landsApis = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, Method> methods = new java.util.concurrent.ConcurrentHashMap<>();
 
     ClaimIntegrations(EzFlyTimePlugin plugin) {
         this.plugin = plugin;

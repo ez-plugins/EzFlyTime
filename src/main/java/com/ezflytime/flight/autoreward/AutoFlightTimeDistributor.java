@@ -5,7 +5,7 @@ import com.ezflytime.config.ConfigManager;
 import com.ezflytime.flight.FlyTimeManager;
 import com.ezflytime.util.TimeFormatter;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
+import com.ezflytime.util.ServerScheduler;
 import org.bukkit.Bukkit;
 import com.ezflytime.util.OnlinePlayers;
 
@@ -16,7 +16,8 @@ public class AutoFlightTimeDistributor {
     private McMMOIntegration mcMMOIntegration;
 
     private AutoRewardSettings settings;
-    private BukkitTask task;
+    private ServerScheduler.Task task;
+    private volatile boolean running;
     private boolean loggedMissingMcMMO;
 
     public AutoFlightTimeDistributor(EzFlyTimePlugin plugin, FlyTimeManager flyTimeManager) {
@@ -59,10 +60,12 @@ public class AutoFlightTimeDistributor {
             mcMMOIntegration.refresh();
         }
         loggedMissingMcMMO = false;
-        task = Bukkit.getScheduler().runTaskTimer(plugin, this::runDistribution, intervalTicks, intervalTicks);
+        running = true;
+        task = ServerScheduler.repeat(plugin, this::runDistribution, intervalTicks, intervalTicks);
     }
 
     public void stop() {
+        running = false;
         if (task != null) {
             task.cancel();
             task = null;
@@ -101,23 +104,29 @@ public class AutoFlightTimeDistributor {
         }
 
         for (Player player : OnlinePlayers.getOnlinePlayers()) {
-            int totalSeconds = settings.getBaseSeconds();
-            totalSeconds += settings.rankReward(player);
-            totalSeconds += settings.skillReward(player, mcMMOIntegration);
+            ServerScheduler.entity(plugin, player, () -> {
+                if (running && player.isOnline()) reward(player);
+            });
+        }
+    }
 
-            if (totalSeconds <= 0) {
-                continue;
-            }
+    private void reward(Player player) {
+        int totalSeconds = settings.getBaseSeconds();
+        totalSeconds += settings.rankReward(player);
+        totalSeconds += settings.skillReward(player, mcMMOIntegration);
 
-            flyTimeManager.addTime(player, totalSeconds, false);
-            if (settings.shouldNotifyPlayers()) {
-                ConfigManager cm = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getConfigManager() : null;
-                String fmt = cm != null ? cm.getTimeFormat() : "compact";
-                player.sendMessage(plugin.getMessage("messages.auto-flight-reward")
-                        .replace("{seconds}", String.valueOf(totalSeconds))
-                        .replace("{minutes}", String.valueOf(totalSeconds / 60))
-                        .replace("{time}", TimeFormatter.format(totalSeconds, fmt)));
-            }
+        if (totalSeconds <= 0) {
+            return;
+        }
+
+        flyTimeManager.addTime(player, totalSeconds, false);
+        if (settings.shouldNotifyPlayers()) {
+            ConfigManager cm = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getConfigManager() : null;
+            String fmt = cm != null ? cm.getTimeFormat() : "compact";
+            player.sendMessage(plugin.getMessage("messages.auto-flight-reward")
+                    .replace("{seconds}", String.valueOf(totalSeconds))
+                    .replace("{minutes}", String.valueOf(totalSeconds / 60))
+                    .replace("{time}", TimeFormatter.format(totalSeconds, fmt)));
         }
     }
 }

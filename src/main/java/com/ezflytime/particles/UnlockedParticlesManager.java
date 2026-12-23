@@ -35,7 +35,7 @@ public class UnlockedParticlesManager {
     }
 
     public synchronized Set<String> getUnlocked(UUID player) {
-        return Collections.unmodifiableSet(unlocked.getOrDefault(player.toString(), Collections.emptySet()));
+        return Set.copyOf(unlocked.getOrDefault(player.toString(), Collections.emptySet()));
     }
 
     public synchronized boolean unlock(UUID player, String particleId) {
@@ -58,7 +58,7 @@ public class UnlockedParticlesManager {
     }
 
     public synchronized Set<String> getEquipped(UUID player) {
-        return Collections.unmodifiableSet(equipped.getOrDefault(player.toString(), Collections.emptySet()));
+        return Set.copyOf(equipped.getOrDefault(player.toString(), Collections.emptySet()));
     }
 
     public synchronized boolean toggleEquipped(UUID player, String particleId) {

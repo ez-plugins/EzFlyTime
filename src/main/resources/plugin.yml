@@ -1,4 +1,6 @@
 name: EzFlyTime
+folia-supported: true
+api-version: '1.13'
 version: ${project.version}
 main: com.ezflytime.EzFlyTimePlugin
 author: Shadow48402
@@ -15,6 +17,10 @@ softdepend:
   - GriefPrevention
   - Lands
 commands:
+  flyspeed:
+    description: Set your managed flight speed
+    usage: /<command> <1-10|reset>
+    permission: ezflytime.speed
   flyvoucher:
     description: Give configurable fly vouchers to players
     usage: /<command> give <player> <voucherId> [amount]
@@ -34,6 +40,35 @@ commands:
     description: "Open particle selection or shop (subcommands: shop, select, toggle-autoequip)"
     usage: /<command> [shop|select|toggle-autoequip]
 permissions:
+  ezflytime.speed:
+    description: Change managed flight speed (levels 1-2 by default)
+    default: true
+  ezflytime.speed.1:
+    default: false
+  ezflytime.speed.2:
+    default: false
+  ezflytime.speed.3:
+    default: false
+  ezflytime.speed.4:
+    default: false
+  ezflytime.speed.5:
+    default: false
+  ezflytime.speed.6:
+    default: false
+  ezflytime.speed.7:
+    default: false
+  ezflytime.speed.8:
+    default: false
+  ezflytime.speed.9:
+    default: false
+  ezflytime.speed.10:
+    default: false
+  ezflytime.diagnose:
+    description: Run read-only configuration diagnostics
+    default: op
+  ezflytime.preset:
+    description: Apply a setup preset
+    default: op
   ezflytime.buy:
     description: Allows purchasing fly time from the voucher shop GUI
     default: true

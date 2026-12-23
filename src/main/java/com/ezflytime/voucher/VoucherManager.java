@@ -31,17 +31,17 @@ import com.ezflytime.util.MoneyFormatter;
 public class VoucherManager implements Listener {
 
     private final EzFlyTimePlugin plugin;
-    private final Map<String, FlyVoucher> vouchers = new HashMap<>();
+    private final Map<String, FlyVoucher> vouchers = new java.util.concurrent.ConcurrentHashMap<>();
     private boolean dupeDetectionEnabled;
     private static final long RECENT_USE_WINDOW_MS = 150L;
 
-    private final Set<String> consumedVoucherIds = new HashSet<>();
+    private final Set<String> consumedVoucherIds = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final VoucherStorage storage;
-    private final Map<UUID, LastVoucherUse> recentMainHandUses = new HashMap<>();
+    private final Map<UUID, LastVoucherUse> recentMainHandUses = new java.util.concurrent.ConcurrentHashMap<>();
     private static final String DUPLICATE_ALERT_PERMISSION = "ezflytime.notify";
-    private final Queue<String> pendingDuplicateAlerts = new ArrayDeque<>();
-    private final Map<UUID, FlyVoucher> activeVouchers = new HashMap<>();
-    private final Map<UUID, Long> playerRedemptionCooldowns = new HashMap<>();
+    private final Queue<String> pendingDuplicateAlerts = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private final Map<UUID, FlyVoucher> activeVouchers = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> playerRedemptionCooldowns = new java.util.concurrent.ConcurrentHashMap<>();
     private static final long REDEMPTION_COOLDOWN_MS = 1000L; // 1 second cooldown between redemptions
 
     public VoucherManager(EzFlyTimePlugin plugin, VoucherStorage storage) {
@@ -193,7 +193,7 @@ public class VoucherManager implements Listener {
 
         event.setCancelled(true);
 
-        if (dupeDetectionEnabled && uniqueId != null && consumedVoucherIds.contains(uniqueId)) {
+        if (dupeDetectionEnabled && uniqueId != null && !consumedVoucherIds.add(uniqueId)) {
             player.sendMessage(plugin.getMessage("messages.voucher-duplicate")
                     .replace("{voucher}", voucher.getDisplayName()));
             notifyAdminsOfDuplicate(player, voucher);
@@ -204,7 +204,7 @@ public class VoucherManager implements Listener {
         recordVoucherRedemption(player.getUniqueId(), voucher);
         if (uniqueId != null) {
             consumedVoucherIds.add(uniqueId);
-            storage.saveConsumedVoucherIds(consumedVoucherIds);
+            saveData();
         }
         recordRecentUse(player, hand);
         playerRedemptionCooldowns.put(playerUUID, now);
@@ -224,9 +224,9 @@ public class VoucherManager implements Listener {
             if (lower.startsWith("player:")) {
                 plugin.getServer().dispatchCommand(player, cmd.substring(7).trim());
             } else if (lower.startsWith("console:")) {
-                plugin.getServer().dispatchCommand(console, cmd.substring(8).trim());
+                com.ezflytime.util.ServerScheduler.consoleCommand(plugin, console, cmd.substring(8).trim());
             } else {
-                plugin.getServer().dispatchCommand(console, cmd);
+                com.ezflytime.util.ServerScheduler.consoleCommand(plugin, console, cmd);
             }
         }
     }
@@ -303,13 +303,14 @@ public class VoucherManager implements Listener {
         if (pendingDuplicateAlerts.isEmpty()) {
             return;
         }
-        while (!pendingDuplicateAlerts.isEmpty()) {
-            player.sendMessage(pendingDuplicateAlerts.poll());
+        String alert;
+        while ((alert = pendingDuplicateAlerts.poll()) != null) {
+            player.sendMessage(alert);
         }
     }
 
-    public void saveData() {
-        storage.saveConsumedVoucherIds(consumedVoucherIds);
+    public synchronized void saveData() {
+        storage.saveConsumedVoucherIds(new java.util.HashSet<>(consumedVoucherIds));
     }
 
     public boolean isVoucherIdConsumed(String uniqueId) {
@@ -351,7 +352,7 @@ public class VoucherManager implements Listener {
         boolean delivered = false;
         for (Player onlinePlayer : OnlinePlayers.getOnlinePlayers()) {
             if (onlinePlayer.hasPermission(DUPLICATE_ALERT_PERMISSION)) {
-                onlinePlayer.sendMessage(alertMessage);
+                com.ezflytime.util.ServerScheduler.message(plugin, onlinePlayer, alertMessage);
                 delivered = true;
             }
         }

@@ -26,8 +26,8 @@ public class ParticleSpawner {
     private final ParticleTrailManager trailManager;
     private final TrailRegistry trails;
     private final Random random = new Random();
-    private final Map<UUID, Location> lastLocations = new HashMap<>();
-    private final Map<UUID, Long> lastLocationTimes = new HashMap<>();
+    private final Map<UUID, Location> lastLocations = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastLocationTimes = new java.util.concurrent.ConcurrentHashMap<>();
 
     public ParticleSpawner(EzFlyTimePlugin plugin, ParticleConfig cfg, ParticleTrailManager trailManager, TrailRegistry trails) {
         this.plugin = plugin;

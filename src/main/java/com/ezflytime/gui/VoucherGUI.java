@@ -2,7 +2,7 @@ package com.ezflytime.gui;
 
 import com.ezflytime.EzFlyTimePlugin;
 import com.ezflytime.voucher.FlyVoucher;
-import net.milkbowl.vault.economy.Economy;
+import com.ezflytime.economy.EconomyAccess;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -139,7 +139,7 @@ public class VoucherGUI implements Listener {
         loadSoundSetting(soundsConfig.getConfigurationSection("purchase-fail"), "entity.villager.no");
         loadSoundSetting(soundsConfig.getConfigurationSection("close"), "ui.toast.out");
 
-        // Economy settings
+        // EconomyAccess settings
         ConfigurationSection economyConfig = config.getConfigurationSection("economy");
         currencySingular = economyConfig.getString("currency-singular", "coin");
         currencyPlural = economyConfig.getString("currency-plural", "coins");
@@ -259,7 +259,7 @@ public class VoucherGUI implements Listener {
 
             // Set lore with price information
             List<String> lore = new ArrayList<>();
-            Economy econ = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getEconomy() : null;
+            EconomyAccess econ = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getEconomy() : null;
             String currencyName = currencyPlural;
 
             if (econ != null) {
@@ -330,7 +330,7 @@ public class VoucherGUI implements Listener {
     }
 
     private void purchaseVoucher(Player player, FlyVoucher voucher, int amount) {
-        Economy econ = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getEconomy() : null;
+        EconomyAccess econ = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getEconomy() : null;
         if (econ == null) {
             player.sendMessage(plugin.getMessage("messages.buy-economy-unavailable"));
             if (purchaseFailSound != null) {
@@ -362,7 +362,10 @@ public class VoucherGUI implements Listener {
         }
 
         // Process purchase
-        econ.withdrawPlayer(player, totalPrice);
+        if (!econ.withdrawPlayer(player, totalPrice)) {
+            player.sendMessage(plugin.getMessage("messages.buy-economy-unavailable"));
+            return;
+        }
 
         // Give vouchers
         List<ItemStack> leftovers = new ArrayList<>();
@@ -405,9 +408,9 @@ public class VoucherGUI implements Listener {
             if (lower.startsWith("player:")) {
                 plugin.getServer().dispatchCommand(player, cmd.substring(7).trim());
             } else if (lower.startsWith("console:")) {
-                plugin.getServer().dispatchCommand(console, cmd.substring(8).trim());
+                com.ezflytime.util.ServerScheduler.consoleCommand(plugin, console, cmd.substring(8).trim());
             } else {
-                plugin.getServer().dispatchCommand(console, cmd);
+                com.ezflytime.util.ServerScheduler.consoleCommand(plugin, console, cmd);
             }
         }
     }

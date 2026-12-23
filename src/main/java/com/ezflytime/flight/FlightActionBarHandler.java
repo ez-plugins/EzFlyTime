@@ -17,10 +17,10 @@ import java.util.UUID;
 class FlightActionBarHandler {
 
     private final EzFlyTimePlugin plugin;
-    private final Map<UUID, Integer> initialFlightSeconds = new HashMap<>();
-    private final Map<UUID, Location> lastLocations = new HashMap<>();
-    private final Map<UUID, Long> lastLocationTimes = new HashMap<>();
-    private final Set<UUID> activePlayers = new java.util.HashSet<>();
+    private final Map<UUID, Integer> initialFlightSeconds = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Location> lastLocations = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastLocationTimes = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Set<UUID> activePlayers = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final boolean enabled;
     private final String title;
     private final boolean showSpeed;

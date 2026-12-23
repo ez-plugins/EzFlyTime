@@ -1,18 +1,31 @@
 # Changelog
 
-## [3.2.0] - Unreleased
+All notable changes to EzFlyTime are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [3.3.0] - Unreleased
+
+### Added
+
+- Folia and compatible fork support using region-aware player scheduling.
+- Setup presets for survival, skyblock and creative servers, with configuration backups.
+- `/ezflytime diagnose` for configuration and integration checks.
+- `/flyspeed <1-10|reset>` and permission-based managed flight speed controls.
+
+### Changed
+
+- Flight countdowns, rewards, player commands and shared state now support concurrent regions.
+- Configuration changes on Folia require a server restart. Presets save changes for the next restart.
+- Economy integration also supports EzEconomy.
+
+## [3.2.0] - 2026-12-21
+
+### Added
 
 - Add optional SuperiorSkyblock2, GriefPrevention and Lands claim flight with member permission checks.
 - Add WorldGuard region flags, world restrictions, PvP cooldowns and safe landing protection.
 - Add configurable low-time warnings and airborne-only time consumption.
 - Add Brazilian Portuguese messages and improve custom language selection.
-
-
-All notable changes to EzFlyTime are documented here.
-Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-
-## [Unreleased]
-
 ## [3.1.1] - 2026-12-20
 
 ### Added

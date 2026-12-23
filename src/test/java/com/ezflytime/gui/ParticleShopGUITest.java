@@ -63,7 +63,7 @@ class ParticleShopGUITest extends com.ezflytime.command.CommandTestBase {
 
         econ = mock(Economy.class);
         when(econ.format(anyDouble())).thenAnswer(inv -> String.valueOf(inv.getArgument(0, Double.class)));
-        when(serviceRegistry.getEconomy()).thenReturn(econ);
+        when(serviceRegistry.getEconomy()).thenReturn(new com.ezflytime.economy.VaultEconomyAccess(econ));
 
         inventory = mock(Inventory.class);
         mockedBukkit.when(() -> Bukkit.createInventory(any(InventoryHolder.class), anyInt(), anyString())).thenReturn(inventory);

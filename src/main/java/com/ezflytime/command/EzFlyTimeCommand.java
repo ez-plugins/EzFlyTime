@@ -34,6 +34,15 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
         switch (subCommand) {
             case "reload":
                 return handleReload(sender);
+            case "diagnose":
+                if (!sender.hasPermission("ezflytime.diagnose")) {
+                    com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.no-permission"));
+                } else {
+                    new Diagnostics(plugin).report(sender);
+                }
+                return true;
+            case "preset":
+                return handlePreset(sender, args);
             case "top":
                 return handleTop(sender);
             case "maxsingle":
@@ -47,9 +56,46 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private boolean handlePreset(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("ezflytime.preset")) {
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.no-permission"));
+            return true;
+        }
+        if (args.length == 1 || (args.length == 2 && args[1].equalsIgnoreCase("list"))) {
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, "§ePresets: survival, skyblock, creative");
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, "§7Use /ezflytime preset apply <name> to back up and update config.yml.");
+            return true;
+        }
+        if (args.length != 3 || !args[1].equalsIgnoreCase("apply")
+                || !com.ezflytime.config.SetupPresets.NAMES.contains(args[2].toLowerCase(Locale.ROOT))) {
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, "§eUsage: /ezflytime preset <list|apply <survival|skyblock|creative>>");
+            return true;
+        }
+        try {
+            java.nio.file.Path backup = new com.ezflytime.config.SetupPresets(plugin)
+                    .apply(args[2].toLowerCase(Locale.ROOT));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, "§aConfig updated. Backup: " + backup.getFileName());
+            if (com.ezflytime.util.ServerScheduler.isFolia()) {
+                com.ezflytime.util.ServerScheduler.message(plugin, sender, "Restart the server to apply the preset on Folia.");
+                return true;
+            }
+            try {
+                plugin.reloadPluginConfiguration();
+                com.ezflytime.util.ServerScheduler.message(plugin, sender, "§aPreset applied and configuration reloaded.");
+            } catch (Exception exception) {
+                com.ezflytime.util.ServerScheduler.message(plugin, sender, "§cReload failed. Check console and restore the backup if needed.");
+                plugin.getLogger().log(java.util.logging.Level.SEVERE, "Preset reload failed", exception);
+            }
+        } catch (Exception exception) {
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, "§cCould not apply preset. Check the console and config backup.");
+            plugin.getLogger().log(java.util.logging.Level.SEVERE, "Preset application failed", exception);
+        }
+        return true;
+    }
+
     private boolean handleTop(CommandSender sender) {
         if (!sender.hasPermission("ezflytime.top")) {
-            sender.sendMessage(plugin.getMessage("messages.no-permission"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.no-permission"));
             return true;
         }
         // Get FlyTimeManager and fetch top players
@@ -59,14 +105,14 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
         sorted.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
 
         int max = Math.min(10, sorted.size());
-        sender.sendMessage(plugin.getMessage("messages.flytime-top-header"));
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.flytime-top-header"));
         for (int i = 0; i < max; i++) {
             java.util.UUID uuid = sorted.get(i).getKey();
             int seconds = sorted.get(i).getValue();
             org.bukkit.OfflinePlayer player = org.bukkit.Bukkit.getOfflinePlayer(uuid);
             String name = player.getName() != null ? player.getName() : uuid.toString();
             String time = formatTime(seconds);
-            sender.sendMessage(plugin.getMessage("messages.flytime-top-entry")
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.flytime-top-entry")
                     .replace("{rank}", String.valueOf(i + 1))
                     .replace("{name}", name)
                     .replace("{time}", time));
@@ -82,15 +128,19 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
 
     private boolean handleReload(CommandSender sender) {
         if (!sender.hasPermission("ezflytime.reload")) {
-            sender.sendMessage(plugin.getMessage("messages.no-permission"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.no-permission"));
             return true;
         }
 
+        if (com.ezflytime.util.ServerScheduler.isFolia()) {
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, "Restart the server to reload EzFlyTime on Folia.");
+            return true;
+        }
         try {
             plugin.reloadPluginConfiguration();
-            sender.sendMessage(plugin.getMessage("messages.config-reloaded"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.config-reloaded"));
         } catch (Exception e) {
-            sender.sendMessage(plugin.getMessage("messages.reload-error"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.reload-error"));
             plugin.getLogger().severe("Error reloading plugin configuration: " + e.getMessage());
             e.printStackTrace();
         }
@@ -100,25 +150,30 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
 
     private boolean handleMaxSingleBypass(CommandSender sender, String[] args) {
         if (!sender.hasPermission("ezflytime.maxsingle.manage")) {
-            sender.sendMessage(plugin.getMessage("messages.no-permission"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.no-permission"));
             return true;
         }
 
         if (args.length < 2) {
-            sender.sendMessage(plugin.getMessage("messages.max-single-bypass-usage"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.max-single-bypass-usage"));
             return true;
         }
 
         org.bukkit.entity.Player target = plugin.getServer().getPlayer(args[1]);
         if (target == null) {
-            sender.sendMessage(plugin.getMessage("messages.player-not-found"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.player-not-found"));
             return true;
         }
 
+        com.ezflytime.util.ServerScheduler.entity(plugin, target, () -> manageMaxSingle(sender, target, args));
+        return true;
+    }
+
+    private void manageMaxSingle(CommandSender sender, org.bukkit.entity.Player target, String[] args) {
         com.ezflytime.flight.FlyTimeManager flyTimeManager = plugin.getServiceRegistry().getFlyTimeManager();
         if (flyTimeManager == null) {
-            sender.sendMessage(plugin.getMessage("messages.flytime-error"));
-            return true;
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.flytime-error"));
+            return;
         }
 
         String action = args.length >= 3 ? args[2].toLowerCase(Locale.ROOT) : "toggle";
@@ -136,76 +191,80 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
                 enabled = flyTimeManager.toggleMaxSingleFlightBypass(target.getUniqueId());
                 break;
             default:
-                sender.sendMessage(plugin.getMessage("messages.max-single-bypass-usage"));
-                return true;
+                com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.max-single-bypass-usage"));
+                return;
         }
 
         flyTimeManager.resumeCountdown(target);
         if (enabled) {
-            sender.sendMessage(plugin.getMessage("messages.max-single-bypass-enabled")
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.max-single-bypass-enabled")
                     .replace("{player}", target.getName()));
             if (!sender.equals(target)) {
                 target.sendMessage(plugin.getMessage("messages.max-single-bypass-enabled-self"));
             }
         } else {
-            sender.sendMessage(plugin.getMessage("messages.max-single-bypass-disabled")
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.max-single-bypass-disabled")
                     .replace("{player}", target.getName()));
             if (!sender.equals(target)) {
                 target.sendMessage(plugin.getMessage("messages.max-single-bypass-disabled-self"));
             }
         }
 
-        return true;
     }
 
     private boolean handleInfo(CommandSender sender, String[] args) {
         if (!sender.hasPermission("ezflytime.info")) {
-            sender.sendMessage(plugin.getMessage("messages.no-permission"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.no-permission"));
             return true;
         }
 
         if (args.length < 2) {
-            sender.sendMessage(plugin.getMessage("messages.info-usage"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.info-usage"));
             return true;
         }
 
         org.bukkit.entity.Player target = plugin.getServer().getPlayer(args[1]);
         if (target == null) {
-            sender.sendMessage(plugin.getMessage("messages.player-not-found")
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.player-not-found")
                     .replace("{player}", args[1]));
             return true;
         }
 
+        com.ezflytime.util.ServerScheduler.entity(plugin, target, () -> showInfo(sender, target, args));
+        return true;
+    }
+
+    private void showInfo(CommandSender sender, org.bukkit.entity.Player target, String[] args) {
         com.ezflytime.flight.FlyTimeManager flyTimeManager = plugin.getServiceRegistry().getFlyTimeManager();
         if (flyTimeManager == null) {
-            sender.sendMessage(plugin.getMessage("messages.flytime-error"));
-            return true;
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.flytime-error"));
+            return;
         }
 
-        sender.sendMessage(plugin.getMessage("messages.info-header")
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.info-header")
                 .replace("{player}", target.getName()));
 
         int remaining = flyTimeManager.getRemainingSeconds(target);
         if (remaining > 0) {
-            sender.sendMessage(plugin.getMessage("messages.info-remaining-time")
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.info-remaining-time")
                     .replace("{time}", formatTime(remaining)));
         } else {
-            sender.sendMessage(plugin.getMessage("messages.info-no-remaining-time"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.info-no-remaining-time"));
         }
 
         com.ezflytime.voucher.FlyVoucher activeVoucher = plugin.getServiceRegistry().getVoucherManager().getActiveVoucher(target.getUniqueId());
         if (activeVoucher != null) {
-            sender.sendMessage(plugin.getMessage("messages.info-active-voucher")
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.info-active-voucher")
                     .replace("{voucher}", activeVoucher.getDisplayName()));
-            sender.sendMessage(plugin.getMessage("messages.info-voucher-duration")
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.info-voucher-duration")
                     .replace("{duration}", formatTime(activeVoucher.getDurationSeconds())));
         } else {
-            sender.sendMessage(plugin.getMessage("messages.info-no-active-voucher"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.info-no-active-voucher"));
         }
 
         java.util.Map<java.util.UUID, Boolean> activeStates = flyTimeManager.snapshotActiveStates();
         boolean isActive = activeStates.getOrDefault(target.getUniqueId(), false);
-        sender.sendMessage(plugin.getMessage("messages.info-flying-status")
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.info-flying-status")
                 .replace("{status}", isActive ? "Yes" : "No"));
 
         com.ezflytime.config.ConfigManager cm = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getConfigManager() : null;
@@ -218,22 +277,23 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
                 unlimited = true;
             }
         }
-        sender.sendMessage(plugin.getMessage("messages.info-unlimited-flight")
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.info-unlimited-flight")
                 .replace("{status}", unlimited ? "Yes" : "No"));
 
         boolean maxSingleBypass = flyTimeManager.hasMaxSingleFlightBypass(target);
-        sender.sendMessage(plugin.getMessage("messages.info-maxsingle-bypass")
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.info-maxsingle-bypass")
                 .replace("{status}", maxSingleBypass ? "Yes" : "No"));
 
-        return true;
     }
 
     private void sendHelp(CommandSender sender) {
-        sender.sendMessage(plugin.getMessage("messages.help-heading"));
-        sender.sendMessage(plugin.getMessage("messages.help-reload"));
-        sender.sendMessage(plugin.getMessage("messages.help-maxsingle"));
-        sender.sendMessage(plugin.getMessage("messages.help-info"));
-        sender.sendMessage(plugin.getMessage("messages.help-help"));
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-heading"));
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-reload"));
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-maxsingle"));
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-info"));
+        if (sender.hasPermission("ezflytime.diagnose")) com.ezflytime.util.ServerScheduler.message(plugin, sender, "§e/ezflytime diagnose");
+        if (sender.hasPermission("ezflytime.preset")) com.ezflytime.util.ServerScheduler.message(plugin, sender, "§e/ezflytime preset list|apply <name>");
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-help"));
     }
 
     @Override
@@ -241,6 +301,8 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             List<String> completions = new ArrayList<>();
             String partial = args[0].toLowerCase(Locale.ROOT);
+            if ("diagnose".startsWith(partial) && sender.hasPermission("ezflytime.diagnose")) completions.add("diagnose");
+            if ("preset".startsWith(partial) && sender.hasPermission("ezflytime.preset")) completions.add("preset");
 
             if ("reload".startsWith(partial) && sender.hasPermission("ezflytime.reload")) {
                 completions.add("reload");
@@ -262,6 +324,9 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 2) {
+            if ("preset".equalsIgnoreCase(args[0]) && sender.hasPermission("ezflytime.preset")) {
+                return java.util.stream.Stream.of("list", "apply").filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            }
             if ("maxsingle".equalsIgnoreCase(args[0]) && sender.hasPermission("ezflytime.maxsingle.manage")) {
                 List<String> players = new ArrayList<>();
                 String partial = args[1].toLowerCase(Locale.ROOT);
@@ -286,6 +351,12 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
                 Collections.sort(players);
                 return players;
             }
+        }
+
+        if (args.length == 3 && "preset".equalsIgnoreCase(args[0]) && "apply".equalsIgnoreCase(args[1])
+                && sender.hasPermission("ezflytime.preset")) {
+            return com.ezflytime.config.SetupPresets.NAMES.stream()
+                    .filter(s -> s.startsWith(args[2].toLowerCase(Locale.ROOT))).sorted().toList();
         }
 
         if (args.length == 3 && "maxsingle".equalsIgnoreCase(args[0]) && sender.hasPermission("ezflytime.maxsingle.manage")) {

@@ -6,7 +6,7 @@ import com.ezflytime.particles.TrailRegistry.Trail;
 import com.ezflytime.particles.UnlockedParticlesManager;
 import com.ezflytime.util.MaterialResolver;
 import com.ezflytime.util.MoneyFormatter;
-import net.milkbowl.vault.economy.Economy;
+import com.ezflytime.economy.EconomyAccess;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -103,7 +103,7 @@ public class ParticleShopGUI implements Listener {
 
         UnlockedParticlesManager um = unlocked();
         String selected = um != null ? um.getSelected(player.getUniqueId()) : null;
-        Economy econ = economy();
+        EconomyAccess econ = economy();
 
         int index = 0;
         for (Trail trail : trails) {
@@ -131,7 +131,7 @@ public class ParticleShopGUI implements Listener {
         play(player, "sounds.open");
     }
 
-    private ItemStack trailItem(Player player, Trail trail, boolean usable, boolean equipped, Economy econ) {
+    private ItemStack trailItem(Player player, Trail trail, boolean usable, boolean equipped, EconomyAccess econ) {
         ItemStack item = new ItemStack(MaterialResolver.resolve(trail.getMaterial(), Material.PAPER));
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return item;
@@ -246,7 +246,7 @@ public class ParticleShopGUI implements Listener {
     }
 
     private void purchase(Player player, UnlockedParticlesManager um, Trail trail, String displayName) {
-        Economy econ = economy();
+        EconomyAccess econ = economy();
         if (econ == null) {
             player.sendMessage(plugin.getMessage("messages.buy-economy-unavailable"));
             play(player, "sounds.fail");
@@ -260,7 +260,7 @@ public class ParticleShopGUI implements Listener {
             play(player, "sounds.fail");
             return;
         }
-        if (!econ.withdrawPlayer(player, price).transactionSuccess()) {
+        if (!econ.withdrawPlayer(player, price)) {
             player.sendMessage(plugin.getMessage("messages.buy-economy-unavailable"));
             play(player, "sounds.fail");
             return;
@@ -274,7 +274,7 @@ public class ParticleShopGUI implements Listener {
     }
 
     private void reopen(Player player) {
-        Bukkit.getScheduler().runTask(plugin, () -> open(player));
+        com.ezflytime.util.ServerScheduler.delayedEntity(plugin, player, () -> open(player));
     }
 
     // ------------------------------------------------------------------ helpers
@@ -288,11 +288,11 @@ public class ParticleShopGUI implements Listener {
         return plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getUnlockedParticlesManager() : null;
     }
 
-    private Economy economy() {
+    private EconomyAccess economy() {
         return plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getEconomy() : null;
     }
 
-    private String formatPrice(double amount, Economy econ) {
+    private String formatPrice(double amount, EconomyAccess econ) {
         return econ != null ? econ.format(amount) : MoneyFormatter.format(amount);
     }
 

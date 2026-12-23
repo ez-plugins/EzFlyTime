@@ -1,6 +1,6 @@
 
 package com.ezflytime.command;
-import net.milkbowl.vault.economy.Economy;
+import com.ezflytime.economy.EconomyAccess;
 
 import com.ezflytime.EzFlyTimePlugin;
 import com.ezflytime.voucher.FlyVoucher;
@@ -32,7 +32,7 @@ public class FlyVoucherCommand implements CommandExecutor, TabCompleter {
         // Handle GUI subcommand
         if (args.length >= 1 && args[0].equalsIgnoreCase("gui")) {
             if (!(sender instanceof Player)) {
-                sender.sendMessage(plugin.getMessage("messages.player-only"));
+                com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.player-only"));
                 return true;
             }
             Player player = (Player) sender;
@@ -48,7 +48,7 @@ public class FlyVoucherCommand implements CommandExecutor, TabCompleter {
         if (args.length >= 1 && args[0].equalsIgnoreCase("buy")) {
             // /flyvoucher buy <voucherId> [amount]
             if (!(sender instanceof Player)) {
-                sender.sendMessage(plugin.getMessage("messages.buy-player-only"));
+                com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.buy-player-only"));
                 return true;
             }
             Player player = (Player) sender;
@@ -74,7 +74,7 @@ public class FlyVoucherCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
             }
-            Economy econ = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getEconomy() : null;
+            EconomyAccess econ = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getEconomy() : null;
             if (econ == null) {
                 player.sendMessage(plugin.getMessage("messages.buy-economy-unavailable"));
                 return true;
@@ -88,7 +88,10 @@ public class FlyVoucherCommand implements CommandExecutor, TabCompleter {
                         .replace("{currency}", econ.currencyNamePlural()));
                 return true;
             }
-            econ.withdrawPlayer(player, totalPrice);
+            if (!econ.withdrawPlayer(player, totalPrice)) {
+                player.sendMessage(plugin.getMessage("messages.buy-economy-unavailable"));
+                return true;
+            }
             List<ItemStack> leftovers = new ArrayList<>();
             ItemStack[] items = voucher.createItems(amount);
             for (ItemStack voucherItem : items) {
@@ -112,12 +115,12 @@ public class FlyVoucherCommand implements CommandExecutor, TabCompleter {
 
         // ...existing code for give command...
         if (args.length < 3 || !args[0].equalsIgnoreCase("give")) {
-            sender.sendMessage(plugin.getMessage("messages.usage"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.usage"));
             return true;
         }
 
         if (!sender.hasPermission("ezflytime.give")) {
-            sender.sendMessage(plugin.getMessage("messages.no-permission"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.no-permission"));
             return true;
         }
 
@@ -129,13 +132,13 @@ public class FlyVoucherCommand implements CommandExecutor, TabCompleter {
             }
         }
         if (target == null) {
-            sender.sendMessage(plugin.getMessage("messages.player-not-found"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.player-not-found"));
             return true;
         }
 
         FlyVoucher voucher = plugin.getServiceRegistry().getVoucherManager().getVoucher(args[2]);
         if (voucher == null) {
-            sender.sendMessage(plugin.getMessage("messages.invalid-voucher"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.invalid-voucher"));
             return true;
         }
 
@@ -144,44 +147,47 @@ public class FlyVoucherCommand implements CommandExecutor, TabCompleter {
             try {
                 amount = Math.max(1, Integer.parseInt(args[3]));
             } catch (NumberFormatException ex) {
-                sender.sendMessage(plugin.getMessage("messages.invalid-amount"));
+                com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.invalid-amount"));
                 return true;
             }
         }
 
 
         final Player finalTarget = target;
-        final List<ItemStack> leftovers = new ArrayList<>();
-        ItemStack[] items = voucher.createItems(amount);
-        for (ItemStack voucherItem : items) {
-            Map<Integer, ItemStack> result = finalTarget.getInventory().addItem(voucherItem);
-            leftovers.addAll(result.values());
-        }
+        final int quantity = amount;
+        com.ezflytime.util.ServerScheduler.entity(plugin, finalTarget, () -> {
+            final List<ItemStack> leftovers = new ArrayList<>();
+            ItemStack[] items = voucher.createItems(quantity);
+            for (ItemStack voucherItem : items) {
+                Map<Integer, ItemStack> result = finalTarget.getInventory().addItem(voucherItem);
+                leftovers.addAll(result.values());
+            }
 
 
-        if (!leftovers.isEmpty()) {
-            leftovers.forEach(item -> finalTarget.getWorld().dropItemNaturally(finalTarget.getLocation(), item));
+            if (!leftovers.isEmpty()) {
+                leftovers.forEach(item -> finalTarget.getWorld().dropItemNaturally(finalTarget.getLocation(), item));
 
-            int leftoverAmount = leftovers.stream()
-                .mapToInt(ItemStack::getAmount)
-                .sum();
+                int leftoverAmount = leftovers.stream()
+                    .mapToInt(ItemStack::getAmount)
+                    .sum();
 
-            sender.sendMessage(plugin.getMessage("messages.inventory-full-sender")
-                    .replace("{player}", target.getName())
-                    .replace("{amount}", String.valueOf(leftoverAmount))
+                com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.inventory-full-sender")
+                        .replace("{player}", finalTarget.getName())
+                        .replace("{amount}", String.valueOf(leftoverAmount))
+                        .replace("{voucher}", voucher.getDisplayName()));
+                finalTarget.sendMessage(plugin.getMessage("messages.inventory-full-target")
+                        .replace("{amount}", String.valueOf(leftoverAmount))
+                        .replace("{voucher}", voucher.getDisplayName()));
+            }
+
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.gave-voucher")
+                    .replace("{player}", finalTarget.getName())
+                    .replace("{amount}", String.valueOf(quantity))
                     .replace("{voucher}", voucher.getDisplayName()));
-            target.sendMessage(plugin.getMessage("messages.inventory-full-target")
-                    .replace("{amount}", String.valueOf(leftoverAmount))
+            finalTarget.sendMessage(plugin.getMessage("messages.received-voucher")
+                    .replace("{amount}", String.valueOf(quantity))
                     .replace("{voucher}", voucher.getDisplayName()));
-        }
-
-        sender.sendMessage(plugin.getMessage("messages.gave-voucher")
-                .replace("{player}", target.getName())
-                .replace("{amount}", String.valueOf(amount))
-                .replace("{voucher}", voucher.getDisplayName()));
-        target.sendMessage(plugin.getMessage("messages.received-voucher")
-                .replace("{amount}", String.valueOf(amount))
-                .replace("{voucher}", voucher.getDisplayName()));
+        });
         return true;
     }
 

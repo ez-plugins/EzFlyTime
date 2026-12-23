@@ -26,7 +26,7 @@ public class FlyParticlesCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player)) {
-            sender.sendMessage(plugin.getMessage("messages.player-only"));
+            com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.player-only"));
             return true;
         }
         Player player = (Player) sender;
