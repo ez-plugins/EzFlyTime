@@ -114,6 +114,9 @@ public class EzFlyTimePlugin extends JavaPlugin {
     }
 
     public void reloadPluginConfiguration() {
+        if (com.ezflytime.util.ServerScheduler.isFolia()) {
+            throw new IllegalStateException("Restart the server to reload EzFlyTime on Folia.");
+        }
         if (startupBootstrap != null) {
             startupBootstrap.reload();
             return;

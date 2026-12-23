@@ -4,7 +4,7 @@ import com.ezflytime.EzFlyTimePlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
+
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,50 +13,20 @@ public class ParticleTrailManager {
     private final EzFlyTimePlugin plugin;
     private final Map<UUID, List<ParticleTrail>> activeTrails = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastTrailUpdate = new ConcurrentHashMap<>();
-    private BukkitRunnable trailUpdater;
+
 
     public ParticleTrailManager(EzFlyTimePlugin plugin) {
         this.plugin = plugin;
-        startTrailUpdater();
+
     }
 
     // ParticleTrail is now a top-level class in the same package: ParticleTrail
-
-    private void startTrailUpdater() {
-        trailUpdater = new BukkitRunnable() {
-            @Override
-            public void run() {
-                updateTrails();
-                cleanupExpiredTrails();
-            }
-        };
-        trailUpdater.runTaskTimer(plugin, 1L, 1L);
-    }
-
-    private void updateTrails() {
-        for (Map.Entry<UUID, List<ParticleTrail>> entry : activeTrails.entrySet()) {
-            UUID playerId = entry.getKey();
-            Player player = Bukkit.getPlayer(playerId);
-            if (player == null || !player.isOnline()) continue;
-            List<ParticleTrail> trails = entry.getValue();
-            for (ParticleTrail trail : trails) {
-                // Consumers of trails will pull points as needed
-            }
-        }
-    }
-
-    private void cleanupExpiredTrails() {
-        activeTrails.entrySet().removeIf(entry -> {
-            List<ParticleTrail> trails = entry.getValue();
-            trails.removeIf(ParticleTrail::isExpired);
-            return trails.isEmpty();
-        });
-    }
 
     public void updatePlayerTrails(Player player, Location location, ParticleConfig cfg) {
         UUID playerId = player.getUniqueId();
         List<ParticleTrail> playerTrails = activeTrails.computeIfAbsent(playerId, k -> new ArrayList<>());
 
+        playerTrails.removeIf(ParticleTrail::isExpired);
         for (ParticleTrail trail : playerTrails) {
             trail.addPoint(location);
         }
@@ -94,9 +64,6 @@ public class ParticleTrailManager {
     }
 
     public void stop() {
-        if (trailUpdater != null) {
-            trailUpdater.cancel();
-            trailUpdater = null;
-        }
+        activeTrails.clear();
     }
 }

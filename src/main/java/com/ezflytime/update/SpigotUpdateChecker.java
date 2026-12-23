@@ -24,9 +24,9 @@ public class SpigotUpdateChecker {
     }
 
     public void checkAsync(UpdateCheckCallback callback) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        com.ezflytime.util.ServerScheduler.async(plugin, () -> {
             UpdateCheckResult result = check();
-            Bukkit.getScheduler().runTask(plugin, () -> callback.onResult(result));
+            if (plugin.isEnabled()) com.ezflytime.util.ServerScheduler.globalNext(plugin, () -> callback.onResult(result));
         });
     }
 

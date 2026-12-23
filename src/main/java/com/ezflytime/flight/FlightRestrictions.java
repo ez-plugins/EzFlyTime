@@ -30,8 +30,8 @@ final class FlightRestrictions implements Listener {
     private final int cooldownSeconds;
     private final boolean safeLanding;
     private final int landingTimeout;
-    private final Map<UUID, Long> combatUntil = new HashMap<>();
-    private final Map<UUID, Long> landingUntil = new HashMap<>();
+    private final Map<UUID, Long> combatUntil = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> landingUntil = new java.util.concurrent.ConcurrentHashMap<>();
 
     FlightRestrictions(EzFlyTimePlugin plugin, FlyTimeManager manager) {
         this.plugin = plugin;
@@ -115,7 +115,9 @@ final class FlightRestrictions implements Listener {
         long until = System.currentTimeMillis() + cooldownSeconds * 1000L;
         combatUntil.put(attacker.getUniqueId(), until);
         combatUntil.put(victim.getUniqueId(), until);
-        manager.reconcileRestrictions(attacker, attacker.getLocation());
+        Player finalAttacker = attacker;
+        com.ezflytime.util.ServerScheduler.entity(plugin, finalAttacker,
+                () -> manager.reconcileRestrictions(finalAttacker, finalAttacker.getLocation()));
         manager.reconcileRestrictions(victim, victim.getLocation());
     }
 

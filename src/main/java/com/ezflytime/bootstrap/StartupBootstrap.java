@@ -50,7 +50,7 @@ public class StartupBootstrap {
                 if (rsp == null) {
                     plugin.getLogger().warning("No Vault economy provider found. Voucher buying will be disabled.");
                 } else {
-                    registry.setEconomy(rsp.getProvider());
+                    registry.setEconomy(new com.ezflytime.economy.VaultEconomyAccess(rsp.getProvider()));
                 }
             }
         } catch (Throwable t) {
@@ -174,7 +174,7 @@ public class StartupBootstrap {
     public void stop() {
         // Stop managers and close storages
         if (registry.getFlyTimeManager() != null) {
-            registry.getFlyTimeManager().stop();
+            registry.getFlyTimeManager().dispose();
             registry.getFlyTimeManager().saveData();
         }
         if (registry.getParticlesManager() != null) {

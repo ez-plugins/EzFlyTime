@@ -43,7 +43,7 @@ public class EzCountdownBridge implements Listener {
     }
 
     private final EzFlyTimePlugin plugin;
-    private final Map<UUID, Session> sessions = new HashMap<>();
+    private final Map<UUID, Session> sessions = new java.util.concurrent.ConcurrentHashMap<>();
 
     private Object api;
     private Method sendNotification;

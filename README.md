@@ -1,7 +1,7 @@
 # EzFlyTime
 
 Timed flight for Minecraft servers - voucher shop, boss bar, particles, and economy
-integration for Bukkit, Spigot, and Paper.
+integration for Bukkit, Spigot, Paper, Folia, and compatible forks.
 
 [![Modrinth](https://img.shields.io/modrinth/dt/ezflytime?label=Modrinth&logo=modrinth)](https://modrinth.com/plugin/ezflytime)
 [![License](https://img.shields.io/github/license/ez-plugins/EzFlyTime)](LICENSE)
@@ -28,6 +28,7 @@ Documentation at a glance:
 ## Key Features
 
 - Timed flight with a real-time boss bar countdown and speed meter.
+- Setup presets, read-only diagnostics and permission-based flight speed controls.
 - Configurable time format for `{time}` and `{duration}` (e.g. `HH:MM:SS`, `MM:SS`, `Dd HH:MM:SS`).
 - Physical voucher items with PDC-backed identity and duplicate detection.
 - In-game GUI shop for buying vouchers with Vault economy integration.
@@ -42,8 +43,10 @@ Documentation at a glance:
 ## Compatibility
 
 - **Java:** 17+
-- **Server software:** Bukkit, Spigot, Paper
+- **Server software:** Bukkit, Spigot, Paper, Folia and compatible forks
 - **Plugin API baseline:** 1.13+ (tested up to 26.4)
+
+See the [Folia guide](docs/folia.md) for scheduling and configuration details.
 
 ### Optional integrations
 
@@ -61,7 +64,7 @@ EzFlyTime runs safely even when optional integrations are missing.
 2. Place it in your server's `plugins/` directory.
 3. Start the server once to generate configuration files in `plugins/EzFlyTime/`.
 4. Review `config.yml` and adjust vouchers, storage, and flight behavior.
-5. Run `/ezflytime reload` after edits (full restart required only when changing `storage.type`).
+5. Run `/ezflytime reload` after edits. Restart for storage type changes and for all configuration changes on Folia.
 
 ### First-start checklist
 
@@ -74,6 +77,8 @@ EzFlyTime runs safely even when optional integrations are missing.
 
 ### Player commands
 
+- `/flyspeed <level|reset>` - Change managed flight speed.
+
 - `/fly` - Toggle flight.
 - `/flytime` - Show remaining fly time.
 - `/flyparticles` - Manage particle trails.
@@ -81,11 +86,15 @@ EzFlyTime runs safely even when optional integrations are missing.
 
 ### Admin commands
 
+- `/ezflytime diagnose` - Check configuration and integrations.
+- `/ezflytime preset list` / `/ezflytime preset apply <name>` - Apply a setup preset.
+- [Preset, diagnostic and speed guide](docs/setup-presets-and-speed.md)
+
 - `/flytime give <player> <time>` - Add flight time (e.g. `10m`, `1h`).
 - `/flytime set <player> <time>` - Set flight time exactly.
 - `/flytime remove <player> <time>` - Remove flight time.
 - `/flyvoucher give <player> <id> [amount]` - Give vouchers to a player.
-- `/ezflytime reload` - Reload all configuration files.
+- `/ezflytime reload` - Reload configuration files. Folia requires a server restart.
 
 ## Permissions
 

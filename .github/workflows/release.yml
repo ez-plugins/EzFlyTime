@@ -37,31 +37,32 @@ jobs:
       # ──────────────────────────────────────────────────────────────────────
       - name: Resolve version from tag
         id: meta
+        env:
+          RELEASE_REF: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          REF="${{ github.event.inputs.tag || github.ref_name }}"
+          REF="$RELEASE_REF"
+          if [[ ! "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a vX.Y.Z release tag." >&2
+            exit 1
+          fi
           VERSION="${REF#v}"
+          python3 - "$VERSION" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          root = ET.parse("pom.xml").getroot()
+          version = root.find("{http://maven.apache.org/POM/4.0.0}version").text
+          if version != sys.argv[1]:
+              sys.exit(f"POM version {version} does not match release {sys.argv[1]}")
+          PY
+          if git rev-parse --verify --quiet "refs/tags/${REF}" > /dev/null; then
+            if [[ "$(git rev-parse "refs/tags/${REF}^{commit}")" != "$(git rev-parse HEAD)" ]]; then
+              echo "Release tag points to a different commit than the checkout." >&2
+              exit 1
+            fi
+          fi
           echo "ref=${REF}"         >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "Releasing version: ${VERSION}"
-
-      # ──────────────────────────────────────────────────────────────────────
-      #  3. CREATE TAG (if it doesn't exist yet)
-      #
-      #  When triggered via workflow_dispatch the tag may not exist yet.
-      #  This step creates and pushes it so the GitHub Release can reference it.
-      # ──────────────────────────────────────────────────────────────────────
-      - name: Create and push tag if missing
-        run: |
-          REF="${{ steps.meta.outputs.ref }}"
-          if git rev-parse --verify --quiet "refs/tags/${REF}" > /dev/null; then
-            echo "Tag ${REF} already exists; skipping creation."
-          else
-            git config user.name  "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git tag "${REF}"
-            git push origin "${REF}"
-            echo "Created and pushed tag ${REF}."
-          fi
 
       # ──────────────────────────────────────────────────────────────────────
       #  4. BUILD & VERSION
@@ -73,14 +74,20 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Set release version in POM
-        run: |
-          mvn -B -ntp versions:set \
-            -DnewVersion="${{ steps.meta.outputs.version }}" \
-            -DgenerateBackupPoms=false
-
       - name: Build
-        run: mvn -B -ntp -DskipTests package
+        run: mvn -B -ntp verify
+
+      - name: Create and push tag if missing
+        run: |
+          REF="${{ steps.meta.outputs.ref }}"
+          if git rev-parse --verify --quiet "refs/tags/${REF}" > /dev/null; then
+            echo "Tag ${REF} already exists; skipping creation."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag "${REF}"
+            git push origin "${REF}"
+          fi
 
       # ──────────────────────────────────────────────────────────────────────
       #  5. EXTRACT CHANGELOG
