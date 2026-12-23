@@ -1,14 +1,15 @@
 name: Stable Release
 
-# Fires when a vX.Y.Z tag is pushed, or can be triggered manually with a tag.
+# Fires when an X.Y.Z or vX.Y.Z tag is pushed, or can be triggered manually.
 on:
   push:
     tags:
       - 'v[0-9]*.[0-9]*.[0-9]*'
+      - '[0-9]*.[0-9]*.[0-9]*'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to release (e.g. v3.0.2)'
+        description: 'Tag to release (e.g. 3.3.0 or v3.3.0)'
         required: true
 
 jobs:
@@ -41,8 +42,8 @@ jobs:
           RELEASE_REF: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           REF="$RELEASE_REF"
-          if [[ ! "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Expected a vX.Y.Z release tag." >&2
+          if [[ ! "$REF" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected an X.Y.Z or vX.Y.Z release tag." >&2
             exit 1
           fi
           VERSION="${REF#v}"
