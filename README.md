@@ -32,7 +32,8 @@ Documentation at a glance:
 - Configurable time format for `{time}` and `{duration}` (e.g. `HH:MM:SS`, `MM:SS`, `Dd HH:MM:SS`).
 - Physical voucher items with PDC-backed identity and duplicate detection.
 - In-game GUI shop for buying vouchers with Vault economy integration.
-- Configurable particle trails per player (with an unlockable shop).
+- 14 ready-made flight trails, including animated wings, halos and helixes, with an unlockable shop.
+- Configurable price formatting (`money-format` in `config.yml`).
 - Auto-flight rewards: flat, permission-based, or tied to mcMMO skill levels.
 - Fuel display mode - show remaining time as a percentage instead of a countdown.
 - YAML or MySQL storage.

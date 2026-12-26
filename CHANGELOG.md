@@ -3,7 +3,7 @@
 All notable changes to EzFlyTime are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [3.4.0] - 2026-12-26
 
 ### Added
 
@@ -24,7 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Shaped trails stay visible while a player hovers.
 
-## [3.3.0] - Unreleased
+## [3.3.0] - 2026-12-23
 
 ### Added
 
