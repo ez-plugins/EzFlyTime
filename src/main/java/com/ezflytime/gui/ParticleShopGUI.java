@@ -5,7 +5,7 @@ import com.ezflytime.particles.TrailRegistry;
 import com.ezflytime.particles.TrailRegistry.Trail;
 import com.ezflytime.particles.UnlockedParticlesManager;
 import com.ezflytime.util.MaterialResolver;
-import com.ezflytime.util.MoneyFormatter;
+import com.ezflytime.util.MoneySettings;
 import com.ezflytime.economy.EconomyAccess;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -120,7 +120,7 @@ public class ParticleShopGUI implements Listener {
         int bottom = (rows - 1) * 9;
         if (cfg.getBoolean("buttons.balance.enabled", true) && econ != null) {
             inv.setItem(bottom + 2, button("buttons.balance", Material.GOLD_INGOT,
-                    Map.of("{balance}", econ.format(econ.getBalance(player)))));
+                    Map.of("{balance}", formatPrice(econ.getBalance(player), econ))));
         }
         holder.removeSlot = bottom + 4;
         inv.setItem(holder.removeSlot, button("buttons.remove", Material.BARRIER, Map.of()));
@@ -293,7 +293,7 @@ public class ParticleShopGUI implements Listener {
     }
 
     private String formatPrice(double amount, EconomyAccess econ) {
-        return econ != null ? econ.format(amount) : MoneyFormatter.format(amount);
+        return MoneySettings.from(plugin.getConfig()).formatShop(amount, econ);
     }
 
     private String text(String path, String def) {

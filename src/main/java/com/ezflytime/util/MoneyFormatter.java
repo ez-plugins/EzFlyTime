@@ -1,7 +1,5 @@
 package com.ezflytime.util;
 
-import java.text.DecimalFormat;
-
 public final class MoneyFormatter {
 
     private MoneyFormatter() {}
@@ -28,24 +26,8 @@ public final class MoneyFormatter {
         return Double.parseDouble(s);
     }
 
+    /** Default compact formatting; see {@link MoneySettings} for the configurable variant. */
     public static String format(double value) {
-        if (Double.isInfinite(value) || Double.isNaN(value)) return String.valueOf(value);
-        double abs = Math.abs(value);
-        String suffix = "";
-        double v = value;
-        if (abs >= 1_000_000_000_000d) { v = value / 1_000_000_000_000d; suffix = "t"; }
-        else if (abs >= 1_000_000_000d) { v = value / 1_000_000_000d; suffix = "b"; }
-        else if (abs >= 1_000_000d) { v = value / 1_000_000d; suffix = "m"; }
-        else if (abs >= 1_000d) { v = value / 1_000d; suffix = "k"; }
-
-        if (!suffix.isEmpty()) {
-            DecimalFormat df = new DecimalFormat("0.#");
-            return df.format(v) + suffix;
-        }
-
-        // Small values: show without suffix, trim .0 when integer
-        if (value == (long) value) return String.format("%d", (long) value);
-        DecimalFormat df = new DecimalFormat("0.##");
-        return df.format(value);
+        return MoneySettings.defaults().format(value);
     }
 }

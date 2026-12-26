@@ -3,6 +3,7 @@ package com.ezflytime.gui;
 import com.ezflytime.EzFlyTimePlugin;
 import com.ezflytime.voucher.FlyVoucher;
 import com.ezflytime.economy.EconomyAccess;
+import com.ezflytime.util.MoneySettings;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -46,6 +47,7 @@ public class VoucherGUI implements Listener {
     private double confirmThreshold;
     private String currencySingular, currencyPlural;
     private boolean showCurrencySymbol;
+    private boolean showFormattedPrice = true;
     private String currencySymbol;
 
     public VoucherGUI(EzFlyTimePlugin plugin) {
@@ -144,6 +146,7 @@ public class VoucherGUI implements Listener {
         currencySingular = economyConfig.getString("currency-singular", "coin");
         currencyPlural = economyConfig.getString("currency-plural", "coins");
         showCurrencySymbol = economyConfig.getBoolean("show-currency-symbol", false);
+        showFormattedPrice = economyConfig.getBoolean("show-formatted-price", true);
         currencySymbol = economyConfig.getString("currency-symbol", "$");
     }
 
@@ -266,9 +269,16 @@ public class VoucherGUI implements Listener {
                 currencyName = econ.currencyNamePlural();
             }
 
+            MoneySettings money = MoneySettings.from(plugin.getConfig());
+            boolean formatted = showFormattedPrice;
             for (String line : display.lore) {
-                String processedLine = line
-                    .replace("{price}", String.valueOf(voucher.getPrice()))
+                String processedLine = line;
+                if (formatted && money.getStyle() == MoneySettings.Style.VAULT && econ != null) {
+                    processedLine = processedLine.replace(" {currency}", "").replace("{currency}", "");
+                }
+                processedLine = processedLine
+                    .replace("{price}", formatted ? money.formatVoucher(voucher.getPrice(), econ)
+                            : String.valueOf(voucher.getPrice()))
                     .replace("{currency}", showCurrencySymbol ? currencySymbol : currencyName);
                 lore.add(ChatColor.translateAlternateColorCodes('&', processedLine));
             }
@@ -343,11 +353,9 @@ public class VoucherGUI implements Listener {
 
         // Check balance
         if (econ.getBalance(player) < totalPrice) {
-            player.sendMessage(plugin.getMessage("messages.buy-insufficient-funds")
+            player.sendMessage(MoneySettings.from(plugin.getConfig()).applyVoucherPrice(plugin.getMessage("messages.buy-insufficient-funds")
                     .replace("{amount}", String.valueOf(amount))
-                    .replace("{voucher}", voucher.getDisplayName())
-                    .replace("{price}", String.valueOf(totalPrice))
-                    .replace("{currency}", econ.currencyNamePlural()));
+                    .replace("{voucher}", voucher.getDisplayName()), totalPrice, econ));
             if (purchaseFailSound != null) {
                 player.playSound(player.getLocation(), purchaseFailSound, purchaseFailVolume, purchaseFailPitch);
             }
@@ -385,11 +393,9 @@ public class VoucherGUI implements Listener {
         }
 
         // Success message
-        player.sendMessage(plugin.getMessage("messages.buy-success")
+        player.sendMessage(MoneySettings.from(plugin.getConfig()).applyVoucherPrice(plugin.getMessage("messages.buy-success")
                 .replace("{amount}", String.valueOf(amount))
-                .replace("{voucher}", voucher.getDisplayName())
-                .replace("{price}", String.valueOf(totalPrice))
-                .replace("{currency}", econ.currencyNamePlural()));
+                .replace("{voucher}", voucher.getDisplayName()), totalPrice, econ));
 
         // Play success sound
         if (purchaseSuccessSound != null) {

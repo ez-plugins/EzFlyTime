@@ -231,6 +231,30 @@ teams:
   # Players with the ezflytime.teams.fly.bypass permission are exempt.
   claimed-chunks-only: false
 
+# Money Formatting
+# How prices and balances are shown in voucher messages, the voucher shop and the trail menu.
+money-format:
+  # auto    - trail menu uses your economy plugin's format, vouchers use the compact format
+  # compact - 1.5k, 2m
+  # full    - 1,500, 2,000,000
+  # vault   - always your economy plugin's format (the options below are then ignored)
+  style: auto
+  # Wraps the number, e.g. "${amount}" or "{amount} coins"
+  pattern: "{amount}"
+  # Maximum decimals for full amounts and amounts below 1000
+  decimals: 2
+  # Maximum decimals for shortened amounts such as 1.5k
+  compact-decimals: 1
+  # true shows 5.00 instead of 5 (not used for shortened amounts)
+  always-show-decimals: false
+  thousands-separator: ","
+  decimal-separator: "."
+  suffixes:
+    thousand: k
+    million: m
+    billion: b
+    trillion: t
+
 # Voucher shop settings
 # - enabled: Whether the in-game voucher shop GUI is available
 voucher-shop:

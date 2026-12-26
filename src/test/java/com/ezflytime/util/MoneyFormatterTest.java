@@ -30,4 +30,35 @@ class MoneyFormatterTest {
     void parseNullThrows() {
         assertThrows(NumberFormatException.class, () -> MoneyFormatter.parse(null));
     }
+
+    private static MoneySettings settings(String... keyValues) {
+        org.bukkit.configuration.MemoryConfiguration section = new org.bukkit.configuration.MemoryConfiguration();
+        for (int i = 0; i < keyValues.length; i += 2) section.set(keyValues[i], keyValues[i + 1]);
+        return MoneySettings.of(section);
+    }
+
+    @Test
+    void compactRollsOverToTheNextSuffix() {
+        assertEquals("1m", MoneyFormatter.format(999_999));
+        assertEquals("-1.5k", MoneyFormatter.format(-1500));
+    }
+
+    @Test
+    void fullStyleUsesSeparatorsAndPattern() {
+        MoneySettings settings = settings("style", "full", "pattern", "${amount}",
+                "thousands-separator", ".", "decimal-separator", ",");
+        assertEquals("$1.234.567,5", settings.format(1_234_567.5));
+    }
+
+    @Test
+    void vaultStyleDropsTheCurrencyName() {
+        com.ezflytime.economy.EconomyAccess economy =
+                org.mockito.Mockito.mock(com.ezflytime.economy.EconomyAccess.class);
+        org.mockito.Mockito.when(economy.format(5)).thenReturn("$5.00");
+        org.mockito.Mockito.when(economy.currencyNamePlural()).thenReturn("Dollars");
+
+        assertEquals("for $5.00.", settings("style", "vault").applyVoucherPrice("for {price} {currency}.", 5, economy));
+        assertEquals("for 5 Dollars.", settings().applyVoucherPrice("for {price} {currency}.", 5, economy));
+    }
 }
+

@@ -5,9 +5,12 @@ nav_order: 3
 ---
 
 Defines the flight trails players can pick and buy with `/flyparticles`. Located at
-`plugins/EzFlyTime/trails.yml`. EzFlyTime ships seven ready-made trails, so nothing has to be
-copied or downloaded: `basic` (free default), `sparkle`, `rainbow`, `inferno`, `angel`, `void`
-and `vip`.
+`plugins/EzFlyTime/trails.yml`. EzFlyTime ships fourteen ready-made trails, so nothing has to be
+copied or downloaded: `basic` (free default), `sparkle`, `rainbow`, `inferno`, `angel`, `void`,
+`vip`, `seraph`, `phoenix`, `galaxy`, `prism`, `sakura`, `frostbite` and `storm`.
+
+If you are upgrading, your existing `trails.yml` is left untouched. Copy the trails you want from the
+`trails.yml` inside the plugin jar.
 
 ---
 
@@ -38,6 +41,35 @@ trails:
 Every entry under `effects` takes the same options as an effect in [`particles.yml`](particles)
 (`type`, `count`, `speed`, `offset`, `min-speed`, `require-sprinting`, and `color` / `size` for
 `REDSTONE` dust). A trail can have as many effects as you like.
+
+## Shapes and animation
+
+Add `shape` to an effect to draw it in an animated formation around the player:
+
+| Shape | Looks like |
+| :--- | :--- |
+| `ring` | A circle around the waist |
+| `halo` | A small circle above the head |
+| `helix` | Strands spiralling upwards |
+| `orbit` | Particles circling and bobbing |
+| `wings` | Flapping wings that turn with the player |
+
+| Key | Default | Meaning |
+| :--- | :--- | :--- |
+| `points` | `12` | Points in the shape (per wing for `wings`, at most 12; otherwise at most 64) |
+| `radius` | `1.0` | Circle radius, or wing size |
+| `period` | `2000` | Milliseconds per turn, or per colour cycle for rainbow dust |
+| `count` | `5` | Particles at **each** point, so keep it low |
+
+Shaped effects are redrawn every other tick while the player flies, also when hovering. They work in
+`trails.yml`. Shapes follow the player's feet and ignore `directional` and `spread`. `rainbow: true` cycles the
+colour of dust (`REDSTONE`). `fallback` names the particle to use when the server does not have
+`type`, for example `type: CHERRY_LEAVES` with `fallback: HEART`.
+
+A shaped effect spawns `points x count` particles (twice that for wings), which counts towards
+`advanced.performance.max-particles-per-tick` in [`particles.yml`](particles).
+
+---
 
 ## Who can use a trail
 

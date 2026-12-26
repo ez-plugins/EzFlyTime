@@ -205,6 +205,37 @@ bossbar:
 
 ---
 
+## Money formatting
+
+```yaml
+money-format:
+  style: auto              # auto | compact | full | vault
+  pattern: "{amount}"      # e.g. "${amount}" or "{amount} coins"
+  decimals: 2
+  compact-decimals: 1
+  always-show-decimals: false
+  thousands-separator: ","
+  decimal-separator: "."
+  suffixes:
+    thousand: k
+    million: m
+    billion: b
+    trillion: t
+```
+
+| Style | 1500000 is shown as |
+| :--- | :--- |
+| `auto` | Trail menu: your economy plugin's format. Vouchers: `1.5m` |
+| `compact` | `1.5m` |
+| `full` | `1,500,000` |
+| `vault` | Your economy plugin's format everywhere; the other keys are ignored |
+
+With `vault`, `{currency}` is left out of voucher texts because the economy format already names the
+currency. The voucher shop only formats prices while `show-formatted-price` is `true` in
+[`voucher-gui.yml`](voucher-gui).
+
+---
+
 ## Vouchers
 
 ```yaml

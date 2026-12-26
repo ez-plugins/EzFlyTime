@@ -1,57 +1,113 @@
-# EzFlyTime - Timed Flight, Voucher Shop & Particles for Spigot/Paper
+# EzFlyTime - Timed Flight, Voucher Shop & Animated Trails
 
-EzFlyTime is a production-ready timed-flight plugin for Minecraft servers.
-Players earn or purchase vouchers to gain temporary flight. A live boss bar counts
-down remaining time, particle trails add visual flair, and a GUI shop lets players
-spend server currency - all configurable with YAML or MySQL storage.
+![EzFlyTime: timed flight, voucher shop and animated trails](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-banner.png)
 
-![Voucher Shop GUI](https://i.ibb.co/MxWXXnDr/image.png)
-
-## Key Features
-
-- Timed flight with a real-time boss bar countdown
-- Physical voucher items with PDC-backed identity and duplicate detection
-- In-game GUI shop for buying vouchers with Vault economy integration
-- Configurable particle trails per player (with an unlockable shop)
-- Auto-flight rewards: flat, permission-based, or tied to mcMMO skill levels
-- Fuel display mode - show remaining time as a percentage instead of a countdown
-- YAML or MySQL storage - easy single-server setup or cross-server database
-- PlaceholderAPI support for scoreboards, chat formats, and GUIs
-- Optional auto-fly on join - players with fly time left start flying right away
-- Works next to CMI / Essentials - take over `/fly` with a single config option
-- Multilingual messages: English, Dutch, Spanish, French, Russian, Turkish, Chinese
-
-![Advanced Particles](https://i.ibb.co/DPbhQcPv/ezflytime-advanced-particles-1.png)
-![Boss bar with flight speed meter](https://i.ibb.co/JWTh3b4f/image.png)
-
-![Boss bar countdown and particle trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-flight-bossbar-trail.png)
+**Sell, reward and control flight on your server.** Players buy or earn flight time, watch it count down
+on screen and show it off with animated trails. Everything is configurable, and works on Spigot, Paper and Folia.
 
 ---
 
-## Seven trails included, one menu to buy them
+## Highlights
 
-EzFlyTime ships with ready-made trails: Cloud (free default), Sparkle, Rainbow, Inferno, Angel, Void and VIP.
-Players open `/flyparticles`, buy the trails they like with any Vault economy and equip or unequip them with a click.
-No downloads or copying needed. Add your own trails in `trails.yml`, prices, icons and permissions included.
+| Feature | What you get |
+| :--- | :--- |
+| **Timed flight** | Live boss bar countdown, speed meter, optional fuel percentage display |
+| **Voucher shop** | In-game GUI, Vault economy, physical vouchers with duplicate detection |
+| **14 flight trails** | Animated wings, halos, helixes and orbits, sold in an in-game menu |
+| **Money formatting** | `1.5k`, `1,500` or your economy plugin's own format |
+| **Rewards** | Automatic flight time: flat, per permission or per mcMMO skill level |
+| **Restrictions** | SuperiorSkyblock2, GriefPrevention, Lands, WorldGuard, world lists, PvP cooldowns |
+| **Storage** | YAML for one server, MySQL across servers |
+| **Languages** | English, Dutch, Spanish, French, Russian, Turkish, Chinese, Brazilian Portuguese |
 
-![Seven trails included](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-trail-presets.png)
-![Trail menu](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-particle-shop.png)
+---
+
+## Flight that players can see
+
+The boss bar shows exactly how much time is left, and the speed meter shows how fast you are going.
+
+![Boss bar countdown with animated wings](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-flight-bossbar-trail.png)
+
+---
+
+## 14 trails included
+
+Ready to use, no downloads or copying. Players open `/flyparticles`, buy a trail with any Vault economy
+and equip it with a click.
+
+![All 14 flight trails](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-trail-presets.png)
+
+### Animated trails
+
+Wings, halos, helixes, rings and orbits that stay visible while hovering.
+
+| | |
+| :---: | :---: |
+| ![Seraph Wings trail, 2,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/seraph.gif) | ![Phoenix trail, 2,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/phoenix.gif) |
+| ![Galaxy trail, 2,000](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/galaxy.gif) | ![Prism trail, 3,000](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/prism.gif) |
+| ![Sakura trail, 1,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/sakura.gif) | ![Frostbite trail, 1,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/frostbite.gif) |
+| ![Thunderstorm trail, 1,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/storm.gif) |  |
+
+### Classic trails
+
+Particle streams that follow the player.
+
+| | |
+| :---: | :---: |
+| ![Cloud trail, free](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/basic.gif) | ![Sparkle trail, 250](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/sparkle.gif) |
+| ![Rainbow trail, 500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/rainbow.gif) | ![Inferno trail, 750](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/inferno.gif) |
+| ![Angel trail, 750](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/angel.gif) | ![Void trail, 1,000](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/void.gif) |
+| ![VIP Flight trail, 1,000](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/vip.gif) |  |
+
+### Trail menu
+
+![Trail menu with price and unlock status](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-particle-shop.png)
+
+Make your own trails in `trails.yml`: pick particles, a shape (`point`, `ring`, `halo`, `helix`, `orbit`, `wings`),
+colours, price, icon and permission.
+
+> **Updating?** An existing `trails.yml` is never overwritten. To get the new trails, copy them from the default file
+> or back up and delete yours, then restart.
 
 ---
 
 ## Voucher shop
 
-Sell flight time with vouchers. Prices, durations and items are configurable in `voucher-gui.yml`.
+Sell flight time as vouchers. Prices, durations and items are yours to set in `voucher-gui.yml`.
 
 ![Voucher shop](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-voucher-shop.png)
+
+### Money formatting
+
+Choose how prices and balances look in voucher messages, the voucher shop and the trail menu:
+
+```yaml
+money-format:
+  style: auto        # auto, compact (1.5k), full (1,500) or vault
+  pattern: "{amount}"  # e.g. "${amount}" or "{amount} coins"
+  decimals: 2
+```
+
+---
+
+## Auto-fly on join
+
+Players with time left start flying the moment they join, also when they spawn on the ground.
+
+```yaml
+flight:
+  auto-fly-on-join: true
+```
+
+![Flight active right after joining](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-auto-fly-on-join.png)
 
 ---
 
 ## EzCountdown integration
 
-Install [EzCountdown](https://modrinth.com/plugin/ezcountdown) and the remaining flight time is shown with its displays
-(boss bar by default, also action bar, title or scoreboard). Every flight is a private per-player countdown that follows
-vouchers and `/flytime add` live. Without EzCountdown the built-in boss bar is used.
+Install [EzCountdown](https://modrinth.com/plugin/ezcountdown) to show the remaining time with its displays
+(boss bar, action bar, title or scoreboard). Each flight is a private countdown that follows vouchers and
+`/flytime add` live. Without it, the built-in boss bar is used.
 
 ```yaml
 integrations:
@@ -64,44 +120,25 @@ integrations:
 
 ---
 
-## Auto-fly on join
+## Claims and restrictions
 
-Players who bought or earned fly time should not have to type `/fly` after every relog.
-Enable `flight.auto-fly-on-join` and anyone with time left starts flying the moment they join,
-also when they spawn on the ground. The boss bar countdown starts right away.
-
-```yaml
-flight:
-  auto-fly-on-join: true
-```
-
-![Flight active right after joining](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-auto-fly-on-join.png)
+- Optional SuperiorSkyblock2, GriefPrevention and Lands support under `flight.restrictions.claims`.
+- Authorized players can fly free inside claims with `free-flight: true`. SuperiorSkyblock2 checks island membership and the FLY privilege.
+- WorldGuard region flags, world lists, PvP cooldowns and safe landing.
+- Low-time warnings and optional airborne-only time consumption.
 
 ---
 
-## Using EzFlyTime with CMI, Essentials or other plugins
+## Quick install
 
-When two plugins register `/fly`, whichever registers last wins - so `/fly` can end up in CMI or
-Essentials instead of EzFlyTime. Turn on the takeover and EzFlyTime claims `/fly` and `/flytime`
-after all plugins have loaded:
+1. Put `EzFlyTime-<version>.jar` in your `plugins/` folder.
+2. Start the server to generate the configuration files.
+3. Adjust `vouchers`, `bossbar` and `storage` in `config.yml`.
+4. Install Vault and an economy plugin to sell vouchers and trails.
+5. Run `/ezflytime reload` after edits (on Folia, restart instead).
 
-```yaml
-commands:
-  override-conflicts: true
-```
-
-Restart the server after changing it. `/ezflytime:fly` always reaches EzFlyTime, whatever the other
-plugins do. If you hide commands with a plugin such as PlHide, make sure `/fly` is not hidden there.
-
----
-
-## Quick Install
-
-1. Drop `EzFlyTime-<version>.jar` into your `plugins/` directory.
-2. Start the server to generate `plugins/EzFlyTime/config.yml` and related files.
-3. Adjust `vouchers:`, `bossbar:`, and `storage:` in `config.yml`.
-4. (Optional) Install Vault + an economy plugin to enable the voucher buy flow.
-5. Run `/ezflytime reload` after any config edits.
+**Clash with CMI or Essentials over `/fly`?** Set `commands.override-conflicts: true` and restart.
+`/ezflytime:fly` always reaches EzFlyTime.
 
 ---
 
@@ -141,40 +178,6 @@ plugins do. If you hide commands with a plugin such as PlHide, make sure `/fly` 
 
 ---
 
-## Configuration highlights
-
-Boss bar customization:
-
-```yaml
-bossbar:
-  enabled: true
-  title: '&aFlight time remaining: {time}'
-  color: GREEN
-  style: SEGMENTED_10
-```
-
-Example voucher:
-
-```yaml
-vouchers:
-  basic:
-    material: PAPER
-    name: '&aBasic Fly Voucher'
-    lore:
-      - '&7Redeem for 5 minutes of flight.'
-    duration-seconds: 300
-    price: 1000
-```
-
-Display mode (time or fuel percentage):
-
-```yaml
-display:
-  flytime-mode: time  # 'time' or 'fuel'
-```
-
----
-
 ## PlaceholderAPI Placeholders
 
 | Placeholder | Description |
@@ -195,12 +198,18 @@ display:
 
 ---
 
-## Language Support
+## Languages
 
-Supported languages: English, Dutch, Spanish, French, Russian, Turkish, Chinese.
+Set `language` in `config.yml` (`pt` for Brazilian Portuguese). For your own texts, copy
+`messages/messages_en.yml` to `messages/messages_custom.yml` and set `language: custom`.
 
-Set `language: en` (or another code) in `config.yml`. To add a new language, copy
-`messages_en.yml`, rename it to `messages_<code>.yml`, and translate the values.
+---
+
+## Links
+
+- [Documentation](https://ez-plugins.github.io/EzFlyTime/)
+- [GitHub: source and issues](https://github.com/ez-plugins/EzFlyTime)
+- [Modrinth](https://modrinth.com/plugin/ezflytime)
 
 ---
 
@@ -232,25 +241,3 @@ EzFlyTime is part of the Ez plugin series. Check the project pages for supported
 - [Teams API](https://modrinth.com/plugin/teams-api) - Vault-style bridge API for team plugins
 
 All projects: <https://modrinth.com/user/Shadow48402>
-
----
-
-## Links
-
-- Documentation: <https://ez-plugins.github.io/EzFlyTime/>
-- GitHub (source & issues): <https://github.com/ez-plugins/EzFlyTime>
-- Modrinth: <https://modrinth.com/plugin/ezflytime>
-
-
-### Flight restrictions and translations in 3.2.0
-
-Enable optional SuperiorSkyblock2, GriefPrevention or Lands support under
-`flight.restrictions.claims`. Authorized players can fly free in claims when
-`free-flight: true`. SuperiorSkyblock2 checks island membership and FLY privilege.
-WorldGuard region flags, world lists, PvP cooldowns, safe landing, low-time
-warnings and airborne-only consumption are also configurable.
-
-Select `language: pt` for Brazilian Portuguese. For custom messages, copy
-`plugins/EzFlyTime/messages/messages_en.yml` to `messages_custom.yml` in the
-same folder, edit values and set `language: custom`. Run `/ezflytime reload`.
-Missing messages fall back to English.

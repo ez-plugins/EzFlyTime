@@ -7,6 +7,10 @@
 # particles.yml: type, count, speed, offset, color/size (for REDSTONE dust), min-speed, ...
 # Particle names are the Bukkit particle names (https://jd.papermc.io/paper/org/bukkit/Particle.html).
 #
+# Shapes: add "shape" to an effect to draw it as ring, halo, helix, orbit or wings, tuned with
+# points, radius (wings: width) and period (milliseconds per turn). Dust also accepts
+# "rainbow: true". "fallback" names the particle to use when the server is too old for "type".
+#
 # Adding your own trail: copy one block below, change the id, name and effects, then run
 # /ezflytime reload. The menu layout and texts live in particle-shop-gui.yml.
 
@@ -181,3 +185,168 @@ trails:
         count: 2
         speed: 0.04
         offset: {x: 0.2, y: -0.3, z: 0.2}
+
+  seraph:
+    name: "&f&lSeraph Wings"
+    material: ELYTRA
+    description:
+      - "&7Flapping white wings under a golden halo."
+    price: 2500
+    effects:
+      wings:
+        type: REDSTONE
+        shape: wings
+        points: 12
+        count: 1
+        speed: 0.0
+        color: {red: 245, green: 248, blue: 255}
+        size: 1.2
+      halo:
+        type: REDSTONE
+        shape: halo
+        points: 10
+        radius: 0.4
+        count: 1
+        speed: 0.0
+        color: {red: 255, green: 215, blue: 80}
+        size: 0.8
+
+  phoenix:
+    name: "&c&lPhoenix"
+    material: BLAZE_ROD
+    description:
+      - "&7Burning wings that shed embers."
+    price: 2500
+    effects:
+      wings:
+        type: FLAME
+        shape: wings
+        points: 12
+        count: 1
+        speed: 0.0
+      embers:
+        type: DRIP_LAVA
+        count: 3
+        speed: 0.0
+        offset: {x: 0.4, y: 0.3, z: 0.4}
+
+  galaxy:
+    name: "&9Galaxy"
+    material: ENDER_PEARL
+    description:
+      - "&7Starlight spiralling around you."
+    price: 2000
+    effects:
+      stars:
+        type: END_ROD
+        shape: helix
+        points: 8
+        radius: 0.9
+        count: 1
+        speed: 0.0
+      planets:
+        type: REDSTONE
+        shape: orbit
+        points: 4
+        radius: 1.3
+        period: 2500
+        count: 2
+        speed: 0.0
+        color: {red: 150, green: 90, blue: 255}
+        size: 1.4
+
+  prism:
+    name: "&d&lPrism"
+    material: PRISMARINE_CRYSTALS
+    description:
+      - "&7A colour-shifting double helix."
+    price: 3000
+    effects:
+      spiral:
+        type: REDSTONE
+        shape: helix
+        points: 16
+        radius: 0.8
+        period: 3000
+        count: 1
+        speed: 0.0
+        rainbow: true
+        size: 1.2
+      ring:
+        type: REDSTONE
+        shape: ring
+        points: 12
+        radius: 1.2
+        period: 1500
+        count: 1
+        speed: 0.0
+        rainbow: true
+        size: 0.8
+
+  sakura:
+    name: "&dSakura"
+    material: POPPY
+    description:
+      - "&7Falling blossoms and a pink ring."
+    price: 1500
+    effects:
+      petals:
+        type: CHERRY_LEAVES
+        fallback: HEART
+        count: 2
+        speed: 0.0
+        offset: {x: 0.7, y: 0.4, z: 0.7}
+      ring:
+        type: REDSTONE
+        shape: ring
+        points: 12
+        radius: 0.9
+        count: 1
+        speed: 0.0
+        color: {red: 255, green: 150, blue: 200}
+        size: 0.9
+
+  frostbite:
+    name: "&bFrostbite"
+    material: PACKED_ICE
+    description:
+      - "&7Snowflakes wrapped in an icy spiral."
+    price: 1500
+    effects:
+      snow:
+        type: SNOWFLAKE
+        fallback: SNOWBALL
+        count: 4
+        speed: 0.01
+        offset: {x: 0.5, y: 0.4, z: 0.5}
+      spiral:
+        type: REDSTONE
+        shape: helix
+        points: 8
+        radius: 0.8
+        count: 1
+        speed: 0.0
+        color: {red: 150, green: 220, blue: 255}
+        size: 1.0
+
+  storm:
+    name: "&eThunderstorm"
+    material: NETHER_STAR
+    description:
+      - "&7Crackling sparks under dark clouds."
+    price: 1500
+    effects:
+      sparks:
+        type: ELECTRIC_SPARK
+        fallback: CRIT_MAGIC
+        shape: orbit
+        points: 6
+        radius: 1.0
+        period: 900
+        count: 2
+        speed: 0.05
+      clouds:
+        type: SMOKE_LARGE
+        count: 3
+        speed: 0.0
+        offset: {x: 0.4, y: 0.1, z: 0.4}
