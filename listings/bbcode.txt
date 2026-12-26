@@ -119,6 +119,15 @@ integrations:
 [/LIST]
 
 
+[SIZE=5][B]Setup and administration[/B][/SIZE]
+
+[LIST]
+[*] Setup presets for survival, skyblock and creative servers, with configuration backups.
+[*] [ICODE]/ezflytime diagnose[/ICODE] checks your configuration and integrations.
+[*] [ICODE]/flyspeed <1-10|reset>[/ICODE] controls flight speed, limited by permissions.
+[/LIST]
+
+
 [SIZE=5][B]Quick install[/B][/SIZE]
 
 [LIST=1]
