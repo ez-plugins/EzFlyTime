@@ -1,5 +1,3 @@
-# EzFlyTime - Timed Flight, Voucher Shop & Animated Trails
-
 ![EzFlyTime: timed flight, voucher shop and animated trails](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-banner.png)
 
 **Sell, reward and control flight on your server.** Players buy or earn flight time, watch it count down
@@ -237,7 +235,6 @@ EzFlyTime is part of the Ez plugin series. Check the project pages for supported
 - [EzAfk](https://modrinth.com/plugin/ezafk) - Modern, lightweight AFK management
 - [EzClean](https://modrinth.com/plugin/ezclean) - Recurring entity clearing and lag prevention tools
 - [EzCountdown](https://modrinth.com/plugin/ezcountdown) - Countdowns with ActionBar, BossBar, Titles and placeholders
-- [EzAuth](https://modrinth.com/plugin/ezplugins-ezauth) - Authentication with 2FA, syncs with Xenforo, WordPress or Laravel
 - [Teams API](https://modrinth.com/plugin/teams-api) - Vault-style bridge API for team plugins
 
 All projects: <https://modrinth.com/user/Shadow48402>

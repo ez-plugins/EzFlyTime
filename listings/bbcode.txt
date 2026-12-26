@@ -235,7 +235,6 @@ EzFlyTime is part of the Ez plugin series. Check the project pages for supported
 [*] [URL='https://modrinth.com/plugin/ezafk']EzAfk[/URL] - Modern, lightweight AFK management
 [*] [URL='https://modrinth.com/plugin/ezclean']EzClean[/URL] - Recurring entity clearing and lag prevention tools
 [*] [URL='https://modrinth.com/plugin/ezcountdown']EzCountdown[/URL] - Countdowns with ActionBar, BossBar, Titles and placeholders
-[*] [URL='https://modrinth.com/plugin/ezplugins-ezauth']EzAuth[/URL] - Authentication with 2FA, syncs with Xenforo, WordPress or Laravel
 [*] [URL='https://modrinth.com/plugin/teams-api']Teams API[/URL] - Vault-style bridge API for team plugins
 [/LIST]
 
