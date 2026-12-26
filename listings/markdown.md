@@ -127,6 +127,14 @@ integrations:
 
 ---
 
+## Setup and administration
+
+- Setup presets for survival, skyblock and creative servers, with configuration backups.
+- `/ezflytime diagnose` checks your configuration and integrations.
+- `/flyspeed <1-10|reset>` controls flight speed, limited by permissions.
+
+---
+
 ## Quick install
 
 1. Put `EzFlyTime-<version>.jar` in your `plugins/` folder.
