@@ -5,9 +5,10 @@ target/
 .project
 .settings/
 .kilo/
-# Raw in-game screenshots and the local helper that builds the listing images
+# Raw in-game screenshots and the local helpers that build the listing images
 listings/images/raw/
 listings/images/make_images.py
+listings/images/make_gifs.py
 
 # Local release artifacts
 /release/

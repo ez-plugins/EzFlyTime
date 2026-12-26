@@ -26,6 +26,8 @@ public class ParticleSpawner {
     private final ParticleTrailManager trailManager;
     private final TrailRegistry trails;
     private final Random random = new Random();
+    private final Map<UUID, Double> lastSpeeds = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Set<String> warnings = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final Map<UUID, Location> lastLocations = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<UUID, Long> lastLocationTimes = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -64,6 +66,7 @@ public class ParticleSpawner {
             }
             lastLocations.put(playerId, nowLoc.clone());
             lastLocationTimes.put(playerId, now);
+            lastSpeeds.put(playerId, horizontalSpeed);
         } catch (Throwable t) {
             horizontalSpeed = 0.0;
         }
@@ -92,7 +95,8 @@ public class ParticleSpawner {
             for (String effectKey : trail.getEffects().getKeys(false)) {
                 if (totalParticlesSpawned >= maxParticlesPerTick) break;
                 ConfigurationSection effect = trail.getEffects().getConfigurationSection(effectKey);
-                if (effect == null || !shouldSpawnEffect(player, effectKey, effect, true, horizontalSpeed, playerLocation.getY())) continue;
+                if (effect == null || isShaped(effect)) continue; // shapes run on their own timer
+                if (!shouldSpawnEffect(player, effectKey, effect, true, horizontalSpeed, playerLocation.getY())) continue;
                 totalParticlesSpawned += spawnParticleEffect(player, effect, playerLocation, velocity, spawnDistance, spread, horizontalSpeed);
             }
             return;
@@ -110,6 +114,41 @@ public class ParticleSpawner {
                 }
             }
         }
+    }
+
+    /**
+     * Draws the shaped effects of the player's trail. Called on a timer while flying, unlike
+     * {@link #spawnParticles} which follows movement, so wings and halos stay while hovering.
+     */
+    public void spawnShapes(Player player) {
+        if (trails == null || !isEnabled() || player.getGameMode() == org.bukkit.GameMode.SPECTATOR) return;
+        String requiredPermission = cfg.getConfig().getString("permissions.required-permission", "");
+        if (!requiredPermission.isEmpty() && !player.hasPermission(requiredPermission)) return;
+        TrailRegistry.Trail trail = trails.resolveActive(player, plugin.getServiceRegistry() != null
+                ? plugin.getServiceRegistry().getUnlockedParticlesManager() : null);
+        if (trail == null) return;
+
+        UUID playerId = player.getUniqueId();
+        Long moved = lastLocationTimes.get(playerId);
+        double speed = moved != null && System.currentTimeMillis() - moved < 250
+                ? lastSpeeds.getOrDefault(playerId, 0.0) : 0.0;
+        boolean onlyMoving = cfg.getConfig().getBoolean("advanced.only-when-moving", false);
+        if (onlyMoving && speed < cfg.getConfig().getDouble("advanced.min-speed", 0.05)) return;
+
+        Location location = player.getLocation();
+        int limit = cfg.getConfig().getInt("advanced.performance.max-particles-per-tick", 50);
+        int spawned = 0;
+        for (String effectKey : trail.getEffects().getKeys(false)) {
+            if (spawned >= limit) break;
+            ConfigurationSection effect = trail.getEffects().getConfigurationSection(effectKey);
+            if (effect == null || !isShaped(effect)
+                    || !shouldSpawnEffect(player, effectKey, effect, true, speed, location.getY())) continue;
+            spawned += spawnParticleEffect(player, effect, location, player.getVelocity(), 0.0, 0.0, speed);
+        }
+    }
+
+    private static boolean isShaped(ConfigurationSection effect) {
+        return ParticleShape.parse(effect.getString("shape", null)) != ParticleShape.POINT;
     }
 
     public boolean isEnabled() { return cfg.getConfig().getBoolean("enabled", true); }
@@ -182,9 +221,8 @@ public class ParticleSpawner {
     }
 
     private int spawnParticleEffect(Player player, ConfigurationSection effect, Location location, Vector velocity, double spawnDistance, double spread, double speed) {
-        String particleTypeStr = effect.getString("type", "FLAME");
-        Particle particleType;
-        try { particleType = Particle.valueOf(particleTypeStr.toUpperCase()); } catch (IllegalArgumentException e) { plugin.getLogger().warning("Invalid particle type: " + particleTypeStr + ". Using FLAME."); particleType = Particle.FLAME; }
+        Particle particleType = resolveType(effect);
+        if (particleType == null) return 0;
 
         int baseCount = effect.getInt("count", 5);
         double baseSpeed = effect.getDouble("speed", 0.1);
@@ -197,13 +235,18 @@ public class ParticleSpawner {
         if (speed >= sprintDetect) {
             String sprintType = effect.getString("sprint-type", null);
             if (sprintType != null && !sprintType.isEmpty()) {
-                try {
-                    Particle sprintParticle = Particle.valueOf(sprintType.toUpperCase());
+                Particle sprintParticle = ParticleTypes.resolve(sprintType);
+                if (sprintParticle != null && ParticleTypes.isSupported(sprintParticle)) {
                     particleType = sprintParticle;
-                } catch (IllegalArgumentException ignored) {
-                    plugin.getLogger().warning("Invalid sprint-type for particles." + effect.getName() + ": " + sprintType + ". Using default type.");
+                } else {
+                    warnOnce("Invalid sprint-type for particles." + effect.getName() + ": " + sprintType + ". Using default type.");
                 }
             }
+        }
+
+        ParticleShape shape = ParticleShape.parse(effect.getString("shape", null));
+        if (shape != ParticleShape.POINT) {
+            return spawnShape(player, effect, particleType, shape, location, count, baseSpeed);
         }
 
         // Debug information for spawn (helps identify unexpected white smoke fallbacks)
@@ -233,19 +276,67 @@ public class ParticleSpawner {
 
         if (effectSpread > 0) spawnLocation.add((random.nextDouble() - 0.5) * effectSpread, (random.nextDouble() - 0.5) * effectSpread, (random.nextDouble() - 0.5) * effectSpread);
 
-        if (particleType == Particle.REDSTONE) {
-            int red = effect.getInt("color.red", 255);
-            int green = effect.getInt("color.green", 100);
-            int blue = effect.getInt("color.blue", 0);
-            float size = (float) effect.getDouble("size", 1.0);
-            Color color = Color.fromRGB(red, green, blue);
-            Particle.DustOptions dustOptions = new Particle.DustOptions(color, size);
-            player.getWorld().spawnParticle(particleType, spawnLocation, count, offsetX, offsetY, offsetZ, baseSpeed, dustOptions);
-        } else {
-            player.getWorld().spawnParticle(particleType, spawnLocation, count, offsetX, offsetY, offsetZ, baseSpeed);
-        }
+        spawn(player, effect, particleType, spawnLocation, count, offsetX, offsetY, offsetZ, baseSpeed);
 
         return count;
+    }
+
+    private int spawnShape(Player player, ConfigurationSection effect, Particle particleType, ParticleShape shape,
+                           Location location, int count, double speed) {
+        double offsetX = effect.getDouble("offset.x", 0.0);
+        double offsetY = effect.getDouble("offset.y", 0.0);
+        double offsetZ = effect.getDouble("offset.z", 0.0);
+        List<Vector> points = shape.offsets(effect.getInt("points", 12), effect.getDouble("radius", 1.0),
+                effect.getLong("period", 2000L), location.getYaw(), System.currentTimeMillis());
+        for (Vector point : points) {
+            spawn(player, effect, particleType, location.clone().add(point), count, offsetX, offsetY, offsetZ, speed);
+        }
+        return points.size() * count;
+    }
+
+    private void spawn(Player player, ConfigurationSection effect, Particle particleType, Location location,
+                       int count, double offsetX, double offsetY, double offsetZ, double speed) {
+        if (particleType.getDataType() == Particle.DustOptions.class) {
+            float size = (float) effect.getDouble("size", 1.0);
+            Particle.DustOptions dust = new Particle.DustOptions(dustColor(effect), size);
+            player.getWorld().spawnParticle(particleType, location, count, offsetX, offsetY, offsetZ, speed, dust);
+        } else {
+            player.getWorld().spawnParticle(particleType, location, count, offsetX, offsetY, offsetZ, speed);
+        }
+    }
+
+    private Color dustColor(ConfigurationSection effect) {
+        if (effect.getBoolean("rainbow", false)) {
+            long period = Math.max(1L, effect.getLong("period", 2000L));
+            float hue = (System.currentTimeMillis() % period) / (float) period;
+            return Color.fromRGB(java.awt.Color.HSBtoRGB(hue, 1.0f, 1.0f) & 0xFFFFFF);
+        }
+        return Color.fromRGB(effect.getInt("color.red", 255), effect.getInt("color.green", 100),
+                effect.getInt("color.blue", 0));
+    }
+
+    /**
+     * The effect's particle, else its {@code fallback} (for particles newer than the server).
+     * Returns {@code null}, so the effect is skipped, when a fallback was given but neither works.
+     */
+    private Particle resolveType(ConfigurationSection effect) {
+        String name = effect.getString("type", "FLAME");
+        Particle particle = ParticleTypes.resolve(name);
+        if (particle != null && ParticleTypes.isSupported(particle)) return particle;
+
+        String fallback = effect.getString("fallback", null);
+        if (fallback == null) {
+            warnOnce("Invalid particle type: " + name + ". Using FLAME.");
+            return Particle.FLAME;
+        }
+        particle = ParticleTypes.resolve(fallback);
+        if (particle != null && ParticleTypes.isSupported(particle)) return particle;
+        warnOnce("Particle " + name + " and its fallback " + fallback + " are not available on this server.");
+        return null;
+    }
+
+    private void warnOnce(String message) {
+        if (warnings.add(message)) plugin.getLogger().warning(message);
     }
 
     public void playStartFlyingSound(Player player) {

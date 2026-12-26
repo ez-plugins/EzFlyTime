@@ -3,6 +3,27 @@
 All notable changes to EzFlyTime are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Seven new trails in `trails.yml`: Seraph Wings, Phoenix, Galaxy, Prism, Sakura, Frostbite and
+  Thunderstorm, plus animated shapes (`ring`, `halo`, `helix`, `orbit`, `wings`), rainbow dust and
+  a `fallback` particle for older servers. Existing installations keep their `trails.yml`; copy
+  the new blocks from the bundled file to add them.
+- `money-format` settings in `config.yml`: compact, full or economy-plugin style, a price pattern,
+  decimals, separators and suffixes.
+
+### Changed
+
+- The voucher shop formats prices (`1k` instead of `1000.0`); its `show-formatted-price` option
+  now works.
+- Particle names from before and after Minecraft 1.20.5 are both accepted.
+
+### Fixed
+
+- Shaped trails stay visible while a player hovers.
+
 ## [3.3.0] - Unreleased
 
 ### Added

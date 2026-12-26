@@ -24,7 +24,7 @@ class TrailRegistryTest extends com.ezflytime.command.CommandTestBase {
     void bundledTrailsAreAvailableWithoutCopyingAnything() {
         TrailRegistry registry = load();
 
-        assertEquals("basic,sparkle,rainbow,inferno,angel,void,vip",
+        assertEquals("basic,sparkle,rainbow,inferno,angel,void,vip,seraph,phoenix,galaxy,prism,sakura,frostbite,storm",
                 registry.all().stream().map(TrailRegistry.Trail::getId).collect(Collectors.joining(",")));
         assertNotNull(registry.get("rainbow").getEffects().getConfigurationSection("red"));
     }

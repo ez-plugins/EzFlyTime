@@ -4,7 +4,7 @@ import com.ezflytime.economy.EconomyAccess;
 
 import com.ezflytime.EzFlyTimePlugin;
 import com.ezflytime.voucher.FlyVoucher;
-import com.ezflytime.util.MoneyFormatter;
+import com.ezflytime.util.MoneySettings;
 import com.ezflytime.util.OnlinePlayers;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -81,11 +81,9 @@ public class FlyVoucherCommand implements CommandExecutor, TabCompleter {
             }
             double totalPrice = voucher.getPrice() * amount;
             if (econ.getBalance(player) < totalPrice) {
-                player.sendMessage(plugin.getMessage("messages.buy-insufficient-funds")
+                player.sendMessage(MoneySettings.from(plugin.getConfig()).applyVoucherPrice(plugin.getMessage("messages.buy-insufficient-funds")
                         .replace("{amount}", String.valueOf(amount))
-                        .replace("{voucher}", voucher.getDisplayName())
-                        .replace("{price}", MoneyFormatter.format(totalPrice))
-                        .replace("{currency}", econ.currencyNamePlural()));
+                        .replace("{voucher}", voucher.getDisplayName()), totalPrice, econ));
                 return true;
             }
             if (!econ.withdrawPlayer(player, totalPrice)) {
@@ -105,11 +103,9 @@ public class FlyVoucherCommand implements CommandExecutor, TabCompleter {
                         .replace("{amount}", String.valueOf(leftoverAmount))
                         .replace("{voucher}", voucher.getDisplayName()));
             }
-                player.sendMessage(plugin.getMessage("messages.buy-success")
+                player.sendMessage(MoneySettings.from(plugin.getConfig()).applyVoucherPrice(plugin.getMessage("messages.buy-success")
                     .replace("{amount}", String.valueOf(amount))
-                    .replace("{voucher}", voucher.getDisplayName())
-                    .replace("{price}", MoneyFormatter.format(totalPrice))
-                    .replace("{currency}", econ.currencyNamePlural()));
+                    .replace("{voucher}", voucher.getDisplayName()), totalPrice, econ));
             return true;
         }
 

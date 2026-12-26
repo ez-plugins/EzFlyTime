@@ -31,6 +31,8 @@ public class ParticlesManager {
 
     public void spawnParticles(Player player) { spawner.spawnParticles(player); }
 
+    public void spawnShapes(Player player) { spawner.spawnShapes(player); }
+
     public void playStartFlyingSound(Player player) { spawner.playStartFlyingSound(player); }
 
     public void updatePlayerTrails(Player player, org.bukkit.Location location) { trailManager.updatePlayerTrails(player, location, config); }

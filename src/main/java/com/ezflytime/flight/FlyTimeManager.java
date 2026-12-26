@@ -75,6 +75,7 @@ public class FlyTimeManager implements Listener {
     private final ParticlesManager particlesManager;
     private ServerScheduler.Task countdownTask;
     private ServerScheduler.Task autoSaveTask;
+    private ServerScheduler.Task shapeTask;
     private volatile boolean running;
     private final Set<UUID> pendingTicks = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final FlyTimeStorage storage;
@@ -488,7 +489,22 @@ public class FlyTimeManager implements Listener {
                 });
             }
         }, 20L, 20L);
+        startShapeTask();
         startAutoSaveTask();
+    }
+
+    /** Shaped trails (wings, halo, ...) are animated, so they must also appear while a player hovers. */
+    private void startShapeTask() {
+        shapeTask = ServerScheduler.repeat(plugin, () -> {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                if (!activelyFlying.getOrDefault(player.getUniqueId(), false)) continue;
+                ServerScheduler.entity(plugin, player, () -> {
+                    if (running && player.isOnline() && isFlightEngaged(player)) {
+                        particlesManager.spawnShapes(player);
+                    }
+                });
+            }
+        }, 2L, 2L);
     }
 
     private void tickPlayer(Player player) {
@@ -558,6 +574,10 @@ public class FlyTimeManager implements Listener {
         if (countdownTask != null) {
             countdownTask.cancel();
             countdownTask = null;
+        }
+        if (shapeTask != null) {
+            shapeTask.cancel();
+            shapeTask = null;
         }
         if (autoSaveTask != null) {
             autoSaveTask.cancel();
