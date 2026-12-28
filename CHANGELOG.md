@@ -3,7 +3,7 @@
 All notable changes to EzFlyTime are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [3.5.0] - 2026-12-28
 
 ### Added
 
