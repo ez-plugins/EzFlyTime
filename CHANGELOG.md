@@ -19,9 +19,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Auto-flight rewards under `permission-nodes` with dots in their name, such as the bundled
-  `ezflytime.autoreward.minute`, are now granted (thanks @nickdoa). If auto rewards are enabled,
-  players with such a permission start receiving time, including operators when no permissions
-  plugin says otherwise.
+  `ezflytime.autoreward.minute`, are now granted (thanks @nickdoa).
+
+### Upgrade notes
+
+- If `auto-flight-rewards.enabled` is `true`, dotted `permission-nodes` that were ignored before
+  now pay out. With the default `config.yml` this includes operators, who get 60 seconds every
+  10 minutes. To stop that, remove `ezflytime.autoreward.minute` from `config.yml` or deny the
+  permission in your permissions plugin. Auto rewards are disabled by default.
+- A `permission-nodes` entry that has a `permission` but no `seconds` grants nothing, as before,
+  but now logs a "non-numeric string value" warning. Add `seconds` or remove the entry.
 
 ## [3.4.0] - 2026-12-26
 
