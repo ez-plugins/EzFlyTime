@@ -3,7 +3,7 @@
 All notable changes to EzFlyTime are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [3.5.0] - 2026-12-28
 
 ### Added
 
@@ -15,6 +15,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 | Monarch | Quantum | Cyclone |
 | :---: | :---: | :---: |
 | ![Monarch trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/monarch.gif) | ![Quantum trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/quantum.gif) | ![Cyclone trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/cyclone.gif) |
+
+### Fixed
+
+- Auto-flight rewards under `permission-nodes` with dots in their name, such as the bundled
+  `ezflytime.autoreward.minute`, are now granted (thanks @nickdoa).
+
+### Upgrade notes
+
+- If `auto-flight-rewards.enabled` is `true`, dotted `permission-nodes` that were ignored before
+  now pay out. With the default `config.yml` this includes operators, who get 60 seconds every
+  10 minutes. To stop that, remove `ezflytime.autoreward.minute` from `config.yml` or deny the
+  permission in your permissions plugin. Auto rewards are disabled by default.
+- A `permission-nodes` entry that has a `permission` but no `seconds` grants nothing, as before,
+  but now logs a "non-numeric string value" warning. Add `seconds` or remove the entry.
 
 ## [3.4.0] - 2026-12-26
 
