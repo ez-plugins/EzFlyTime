@@ -11,7 +11,7 @@ on screen and show it off with animated trails. Everything is configurable, and 
 | :--- | :--- |
 | **Timed flight** | Live boss bar countdown, speed meter, optional fuel percentage display |
 | **Voucher shop** | In-game GUI, Vault economy, physical vouchers with duplicate detection |
-| **14 flight trails** | Animated wings, halos, helixes and orbits, sold in an in-game menu |
+| **17 flight trails** | Animated wings, halos, helixes and orbits, sold in an in-game menu |
 | **Money formatting** | `1.5k`, `1,500` or your economy plugin's own format |
 | **Rewards** | Automatic flight time: flat, per permission or per mcMMO skill level |
 | **Restrictions** | SuperiorSkyblock2, GriefPrevention, Lands, WorldGuard, world lists, PvP cooldowns |
@@ -28,23 +28,24 @@ The boss bar shows exactly how much time is left, and the speed meter shows how 
 
 ---
 
-## 14 trails included
+## 17 trails included
 
 Ready to use, no downloads or copying. Players open `/flyparticles`, buy a trail with any Vault economy
 and equip it with a click.
 
-![All 14 flight trails](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-trail-presets.png)
+![All 17 flight trails](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-trail-presets.png)
 
 ### Animated trails
 
-Wings, halos, helixes, rings and orbits that stay visible while hovering.
+Wings, halos, helixes, rings, orbits and whirlwinds that stay visible while hovering.
 
 | | |
 | :---: | :---: |
 | ![Seraph Wings trail, 2,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/seraph.gif) | ![Phoenix trail, 2,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/phoenix.gif) |
 | ![Galaxy trail, 2,000](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/galaxy.gif) | ![Prism trail, 3,000](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/prism.gif) |
 | ![Sakura trail, 1,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/sakura.gif) | ![Frostbite trail, 1,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/frostbite.gif) |
-| ![Thunderstorm trail, 1,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/storm.gif) |  |
+| ![Thunderstorm trail, 1,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/storm.gif) | ![Monarch trail, 3,000](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/monarch.gif) |
+| ![Quantum trail, 3,500](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/quantum.gif) | ![Cyclone trail, 2,000](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/cyclone.gif) |
 
 ### Classic trails
 
@@ -61,7 +62,7 @@ Particle streams that follow the player.
 
 ![Trail menu with price and unlock status](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-particle-shop.png)
 
-Make your own trails in `trails.yml`: pick particles, a shape (`point`, `ring`, `halo`, `helix`, `orbit`, `wings`),
+Make your own trails in `trails.yml`: pick particles, a shape (`point`, `ring`, `halo`, `helix`, `orbit`, `wings`, `vortex`, `atom`, `butterfly`),
 colours, price, icon and permission.
 
 > **Updating?** An existing `trails.yml` is never overwritten. To get the new trails, copy them from the default file
