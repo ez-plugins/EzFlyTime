@@ -16,6 +16,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 | :---: | :---: | :---: |
 | ![Monarch trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/monarch.gif) | ![Quantum trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/quantum.gif) | ![Cyclone trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/cyclone.gif) |
 
+### Fixed
+
+- Auto-flight rewards under `permission-nodes` with dots in their name, such as the bundled
+  `ezflytime.autoreward.minute`, are now granted (thanks @nickdoa). If auto rewards are enabled,
+  players with such a permission start receiving time, including operators when no permissions
+  plugin says otherwise.
+
 ## [3.4.0] - 2026-12-26
 
 ### Added
