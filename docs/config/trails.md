@@ -5,9 +5,10 @@ nav_order: 3
 ---
 
 Defines the flight trails players can pick and buy with `/flyparticles`. Located at
-`plugins/EzFlyTime/trails.yml`. EzFlyTime ships fourteen ready-made trails, so nothing has to be
+`plugins/EzFlyTime/trails.yml`. EzFlyTime ships seventeen ready-made trails, so nothing has to be
 copied or downloaded: `basic` (free default), `sparkle`, `rainbow`, `inferno`, `angel`, `void`,
-`vip`, `seraph`, `phoenix`, `galaxy`, `prism`, `sakura`, `frostbite` and `storm`.
+`vip`, `seraph`, `phoenix`, `galaxy`, `prism`, `sakura`, `frostbite`, `storm`,
+`monarch`, `quantum` and `cyclone`.
 
 If you are upgrading, your existing `trails.yml` is left untouched. Copy the trails you want from the
 `trails.yml` inside the plugin jar.
@@ -53,11 +54,14 @@ Add `shape` to an effect to draw it in an animated formation around the player:
 | `helix` | Strands spiralling upwards |
 | `orbit` | Particles circling and bobbing |
 | `wings` | Flapping wings that turn with the player |
+| `vortex` | Three strands spinning in a funnel that widens upwards |
+| `atom` | Particles on three tilted orbits |
+| `butterfly` | Slowly beating butterfly wings that turn with the player |
 
 | Key | Default | Meaning |
 | :--- | :--- | :--- |
-| `points` | `12` | Points in the shape (per wing for `wings`, at most 12; otherwise at most 64) |
-| `radius` | `1.0` | Circle radius, or wing size |
+| `points` | `12` | Points in the shape (per wing for `wings`, at most 12, and `butterfly`, at most 20; otherwise at most 64) |
+| `radius` | `1.0` | Circle radius, or wing size for `wings` and `butterfly` |
 | `period` | `2000` | Milliseconds per turn, or per colour cycle for rainbow dust |
 | `count` | `5` | Particles at **each** point, so keep it low |
 
@@ -66,8 +70,9 @@ Shaped effects are redrawn every other tick while the player flies, also when ho
 colour of dust (`REDSTONE`). `fallback` names the particle to use when the server does not have
 `type`, for example `type: CHERRY_LEAVES` with `fallback: HEART`.
 
-A shaped effect spawns `points x count` particles (twice that for wings), which counts towards
-`advanced.performance.max-particles-per-tick` in [`particles.yml`](particles).
+A shaped effect spawns `points x count` particles (twice that for `wings` and `butterfly`), which counts towards
+`advanced.performance.max-particles-per-tick` in [`particles.yml`](particles) (40 by default). Once earlier effects reach that limit, the
+remaining effects of the trail are skipped.
 
 ---
 

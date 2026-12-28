@@ -3,6 +3,19 @@
 All notable changes to EzFlyTime are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Three new animated trails in `trails.yml`: Monarch (beating butterfly wings), Quantum (electrons on
+  three tilted orbits) and Cyclone (a spinning whirlwind). Existing installations keep their
+  `trails.yml`; copy the new blocks from the bundled file to add them.
+- Three new trail shapes for your own trails: `butterfly`, `atom` and `vortex`.
+
+| Monarch | Quantum | Cyclone |
+| :---: | :---: | :---: |
+| ![Monarch trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/monarch.gif) | ![Quantum trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/quantum.gif) | ![Cyclone trail](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/trails/cyclone.gif) |
+
 ## [3.4.0] - 2026-12-26
 
 ### Added

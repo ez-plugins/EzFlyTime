@@ -16,7 +16,7 @@ particle trails, and a configurable GUI shop.
 - **Timed flight** - players fly for a configured duration; time counts down live in a boss bar.
 - **Voucher system** - physical items with PDC-backed identity, shop GUI, and duplicate detection.
 - **Economy integration** - Vault-compatible purchasing via `/flyvoucher buy` or the GUI.
-- **Particle trails** - 14 ready-made trails, including animated wings, halos and helixes, with a lockable shop.
+- **Particle trails** - 17 ready-made trails, including animated wings, halos and helixes, with a lockable shop.
 - **Money formatting** - choose how prices are shown.
 - **PlaceholderAPI support** - expose fly time and fuel values to scoreboards, chat, and GUIs.
 - **Auto-flight rewards** - grant time on a timer, by permission group, or tied to mcMMO skill levels.
