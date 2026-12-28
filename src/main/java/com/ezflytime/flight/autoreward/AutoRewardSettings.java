@@ -52,7 +52,7 @@ class AutoRewardSettings {
 
         Logger logger = plugin.getLogger();
         List<RankReward> rankRewards = new ArrayList<>(parseRanks(section.getConfigurationSection("ranks"), logger));
-        rankRewards.addAll(parsePermissionNodes(section.getConfigurationSection("permission-nodes"), logger));
+        rankRewards.addAll(parsePermissionNodes(section.getConfigurationSection("permission-nodes"), "", logger));
         // Prefer dedicated mcmmo.yml when present; fall back to config.yml's auto-flight-rewards.mcmmo
         List<SkillReward> skillRewards;
         try {
@@ -104,14 +104,14 @@ class AutoRewardSettings {
         return rewards;
     }
 
-    private static List<RankReward> parsePermissionNodes(ConfigurationSection section, Logger logger) {
+    private static List<RankReward> parsePermissionNodes(ConfigurationSection section, String prefix, Logger logger) {
         if (section == null) {
             return Collections.emptyList();
         }
 
         List<RankReward> rewards = new ArrayList<>();
         for (Map.Entry<String, Object> entry : section.getValues(false).entrySet()) {
-            String key = entry.getKey();
+            String key = prefix + entry.getKey();
             Object value = entry.getValue();
 
             String permission = key;
@@ -127,8 +127,13 @@ class AutoRewardSettings {
                     continue;
                 }
             } else if (value instanceof ConfigurationSection valueSection) {
-                permission = valueSection.getString("permission", permission);
                 Object secondsObject = valueSection.get("seconds");
+                // Bukkit splits dotted keys like ezflytime.autoreward.minute into nested sections.
+                if (secondsObject == null || secondsObject instanceof ConfigurationSection) {
+                    rewards.addAll(parsePermissionNodes(valueSection, key + ".", logger));
+                    continue;
+                }
+                permission = valueSection.getString("permission", permission);
                 if (secondsObject instanceof Number number) {
                     seconds = number.intValue();
                 } else if (secondsObject instanceof String secondsString) {
