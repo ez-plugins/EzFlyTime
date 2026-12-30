@@ -4,6 +4,7 @@ import com.ezflytime.EzFlyTimePlugin;
 import com.ezflytime.voucher.FlyVoucher;
 import com.ezflytime.economy.EconomyAccess;
 import com.ezflytime.util.MoneySettings;
+import com.ezflytime.util.ServerScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -15,7 +16,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -29,6 +32,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public class VoucherGUI implements Listener {
+
+    static final int CONFIRM_SLOT = 11;
+    static final int SUMMARY_SLOT = 13;
+    static final int CANCEL_SLOT = 15;
+    private static final int CONFIRM_SIZE = 27;
 
     private final EzFlyTimePlugin plugin;
     private final Map<String, VoucherDisplay> voucherDisplays = new HashMap<>();
@@ -45,6 +53,9 @@ public class VoucherGUI implements Listener {
     private int defaultAmount, shiftAmount, maxAmount;
     private boolean confirmExpensive;
     private double confirmThreshold;
+    private String bypassConfirmPermission;
+    private String confirmTitle, confirmSummaryName, confirmButtonName, cancelButtonName;
+    private List<String> confirmSummaryLore;
     private String currencySingular, currencyPlural;
     private boolean showCurrencySymbol;
     private boolean showFormattedPrice = true;
@@ -133,6 +144,18 @@ public class VoucherGUI implements Listener {
         maxAmount = purchaseConfig.getInt("max-amount", 64);
         confirmExpensive = purchaseConfig.getBoolean("confirm-expensive", true);
         confirmThreshold = purchaseConfig.getDouble("confirm-threshold", 1000);
+
+        bypassConfirmPermission = config.getString("permissions.bypass-confirm", "ezflytime.buy.bypass");
+
+        // Confirmation menu (defaults apply to voucher-gui.yml files without this section)
+        confirmTitle = ChatColor.translateAlternateColorCodes('&',
+            config.getString("confirm-menu.title", "&6&lConfirm Purchase"));
+        confirmSummaryName = config.getString("confirm-menu.summary-name", "&e{amount}x {voucher}");
+        confirmSummaryLore = config.contains("confirm-menu.summary-lore")
+            ? config.getStringList("confirm-menu.summary-lore")
+            : Collections.singletonList("&7Total price: &6{price} {currency}");
+        confirmButtonName = config.getString("confirm-menu.confirm-name", "&a&lConfirm");
+        cancelButtonName = config.getString("confirm-menu.cancel-name", "&c&lCancel");
 
         // Sound settings
         ConfigurationSection soundsConfig = config.getConfigurationSection("sounds");
@@ -262,25 +285,8 @@ public class VoucherGUI implements Listener {
 
             // Set lore with price information
             List<String> lore = new ArrayList<>();
-            EconomyAccess econ = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getEconomy() : null;
-            String currencyName = currencyPlural;
-
-            if (econ != null) {
-                currencyName = econ.currencyNamePlural();
-            }
-
-            MoneySettings money = MoneySettings.from(plugin.getConfig());
-            boolean formatted = showFormattedPrice;
             for (String line : display.lore) {
-                String processedLine = line;
-                if (formatted && money.getStyle() == MoneySettings.Style.VAULT && econ != null) {
-                    processedLine = processedLine.replace(" {currency}", "").replace("{currency}", "");
-                }
-                processedLine = processedLine
-                    .replace("{price}", formatted ? money.formatVoucher(voucher.getPrice(), econ)
-                            : String.valueOf(voucher.getPrice()))
-                    .replace("{currency}", showCurrencySymbol ? currencySymbol : currencyName);
-                lore.add(ChatColor.translateAlternateColorCodes('&', processedLine));
+                lore.add(ChatColor.translateAlternateColorCodes('&', applyPrice(line, voucher.getPrice())));
             }
 
             meta.setLore(lore);
@@ -301,8 +307,95 @@ public class VoucherGUI implements Listener {
         return item;
     }
 
+    private String applyPrice(String line, double price) {
+        EconomyAccess econ = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getEconomy() : null;
+        String currencyName = econ != null ? econ.currencyNamePlural() : currencyPlural;
+        MoneySettings money = MoneySettings.from(plugin.getConfig());
+        if (showFormattedPrice && money.getStyle() == MoneySettings.Style.VAULT && econ != null) {
+            line = line.replace(" {currency}", "").replace("{currency}", "");
+        }
+        return line
+            .replace("{price}", showFormattedPrice ? money.formatVoucher(price, econ) : String.valueOf(price))
+            .replace("{currency}", showCurrencySymbol ? currencySymbol : currencyName);
+    }
+
+    private void openConfirmMenu(Player player, FlyVoucher voucher, int amount) {
+        double totalPrice = voucher.getPrice() * amount;
+        ConfirmHolder holder = new ConfirmHolder(voucher.getId(), amount, totalPrice);
+        Inventory inventory = Bukkit.createInventory(holder, CONFIRM_SIZE, confirmTitle);
+        holder.inventory = inventory;
+
+        for (int i = 0; i < CONFIRM_SIZE; i++) {
+            inventory.setItem(i, backgroundItem.clone());
+        }
+
+        String name = confirmSummaryName
+            .replace("{amount}", String.valueOf(amount))
+            .replace("{voucher}", voucher.getDisplayName());
+        List<String> lore = new ArrayList<>();
+        for (String line : confirmSummaryLore) {
+            lore.add(applyPrice(line, totalPrice)
+                .replace("{amount}", String.valueOf(amount))
+                .replace("{voucher}", voucher.getDisplayName()));
+        }
+        VoucherDisplay display = voucherDisplays.get(voucher.getId().toLowerCase());
+        String material = display != null ? display.material.name() : "PAPER";
+
+        inventory.setItem(CONFIRM_SLOT, createItemStack("LIME_STAINED_GLASS_PANE", confirmButtonName, Collections.emptyList()));
+        inventory.setItem(SUMMARY_SLOT, createItemStack(material, name, lore));
+        inventory.setItem(CANCEL_SLOT, createItemStack("RED_STAINED_GLASS_PANE", cancelButtonName, Collections.emptyList()));
+
+        player.openInventory(inventory);
+    }
+
+    private void onConfirmClick(InventoryClickEvent event, ConfirmHolder holder) {
+        event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player) || holder.answered) return;
+
+        Player player = (Player) event.getWhoClicked();
+        int slot = event.getRawSlot();
+        if (slot != CONFIRM_SLOT && slot != CANCEL_SLOT) return;
+
+        // A menu is answered once, so fast double clicks cannot buy twice.
+        holder.answered = true;
+
+        if (slot == CANCEL_SLOT) {
+            ServerScheduler.delayedEntity(plugin, player, () -> openGUI(player));
+            return;
+        }
+
+        FlyVoucher voucher = plugin.getServiceRegistry().getVoucherManager().getVoucher(holder.voucherId);
+        if (voucher == null || voucher.getPrice() < 0) {
+            player.sendMessage(plugin.getMessage("messages.buy-invalid-voucher"));
+            ServerScheduler.delayedEntity(plugin, player, player::closeInventory);
+            return;
+        }
+        // The price can change while the menu is open (reload); never charge more or less than shown.
+        if (Double.compare(voucher.getPrice() * holder.amount, holder.totalPrice) != 0) {
+            ServerScheduler.delayedEntity(plugin, player, () -> openConfirmMenu(player, voucher, holder.amount));
+            return;
+        }
+        // Close before buying, so a menu opened by an on-buy command stays open.
+        ServerScheduler.delayedEntity(plugin, player, () -> {
+            player.closeInventory();
+            purchaseVoucher(player, voucher, holder.amount, true);
+        });
+    }
+
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (event.getInventory().getHolder() instanceof ConfirmHolder) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
+        Inventory top = event.getInventory();
+        if (top != null && top.getHolder() instanceof ConfirmHolder) {
+            onConfirmClick(event, (ConfirmHolder) top.getHolder());
+            return;
+        }
         if (!(event.getWhoClicked() instanceof Player)) return;
         if (!event.getView().getTitle().equals(guiTitle)) return;
 
@@ -332,14 +425,14 @@ public class VoucherGUI implements Listener {
                 if (voucher != null && voucher.getPrice() >= 0) {
                     int amount = event.isShiftClick() ? shiftAmount : defaultAmount;
                     amount = Math.min(amount, maxAmount);
-                    purchaseVoucher(player, voucher, amount);
+                    purchaseVoucher(player, voucher, amount, false);
                 }
                 break;
             }
         }
     }
 
-    private void purchaseVoucher(Player player, FlyVoucher voucher, int amount) {
+    private void purchaseVoucher(Player player, FlyVoucher voucher, int amount, boolean confirmed) {
         EconomyAccess econ = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getEconomy() : null;
         if (econ == null) {
             player.sendMessage(plugin.getMessage("messages.buy-economy-unavailable"));
@@ -363,10 +456,11 @@ public class VoucherGUI implements Listener {
         }
 
         // Check for confirmation on expensive purchases
-        if (confirmExpensive && totalPrice >= confirmThreshold &&
-            !player.hasPermission(plugin.getConfig().getString("permissions.bypass-confirm", "ezflytime.buy.bypass"))) {
-            // TODO: Implement confirmation dialog
-            // For now, just proceed with purchase
+        if (!confirmed && confirmExpensive && totalPrice >= confirmThreshold
+                && !player.hasPermission(bypassConfirmPermission)) {
+            // Inventories must not be swapped from inside the click event.
+            ServerScheduler.delayedEntity(plugin, player, () -> openConfirmMenu(player, voucher, amount));
+            return;
         }
 
         // Process purchase
@@ -440,6 +534,26 @@ public class VoucherGUI implements Listener {
 
     public void reload() {
         loadConfiguration();
+    }
+
+    /** Marks an inventory as a purchase confirmation and records what was quoted. */
+    private static class ConfirmHolder implements InventoryHolder {
+        private final String voucherId;
+        private final int amount;
+        private final double totalPrice;
+        private Inventory inventory;
+        private boolean answered;
+
+        ConfirmHolder(String voucherId, int amount, double totalPrice) {
+            this.voucherId = voucherId;
+            this.amount = amount;
+            this.totalPrice = totalPrice;
+        }
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
     }
 
     private static class VoucherDisplay {

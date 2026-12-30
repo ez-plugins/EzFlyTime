@@ -41,6 +41,7 @@ messages:
   flytime-invalid-time: '&cOngeldig tijdformaat. Gebruik formaten zoals: 30s, 5m, 1h, of alleen nummers (aangenomen als minuten).'
   flytime-player-not-found: '&cSpeler {player} is niet online.'
   flytime-error: '&cEr is een fout opgetreden bij het beheren van vluchttijd.'
+  flytime-blocked: '&cEen andere plugin heeft deze wijziging van de vliegtijd geblokkeerd.'
   flytime-given: '&aGaf {time} vluchttijd aan {player}.'
   flytime-received: '&aJe hebt {time} vluchttijd ontvangen.'
   flytime-set: '&aStelde vluchttijd van {player} in op {time}.'

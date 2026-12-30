@@ -89,6 +89,16 @@ purchase:
   # Minimum price to require confirmation (in currency units)
   confirm-threshold: 1000
 
+# CONFIRMATION MENU
+# Shown when a purchase reaches purchase.confirm-threshold
+confirm-menu:
+  title: "&6&lConfirm Purchase"
+  summary-name: "&e{amount}x {voucher}"
+  summary-lore:
+    - "&7Total price: &6{price} {currency}"
+  confirm-name: "&a&lConfirm"
+  cancel-name: "&c&lCancel"
+
 # SOUND EFFECTS
 sounds:
   # Sound when opening GUI

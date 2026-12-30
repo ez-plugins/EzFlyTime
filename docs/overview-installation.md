@@ -63,7 +63,7 @@ On first start, EzFlyTime generates these files under `plugins/EzFlyTime/`:
 | File | Purpose |
 | :--- | :--- |
 | `config.yml` | Core plugin settings |
-| `particles.yml` | Particle trail definitions and shop entries |
+| `particles.yml` | Fallback trail effects and speed thresholds |
 | `trails.yml` | Flight trails (ready-made and purchasable) |
 | `particle-shop-gui.yml` | Trail menu look and texts |
 | `voucher-gui.yml` | Voucher shop GUI layout |

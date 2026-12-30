@@ -16,7 +16,7 @@ on screen and show it off with animated trails. Everything is configurable, and 
 [*] [B]Rewards[/B] - Automatic flight time: flat, per permission or per mcMMO skill level
 [*] [B]Restrictions[/B] - SuperiorSkyblock2, GriefPrevention, Lands, WorldGuard, world lists, PvP cooldowns
 [*] [B]Storage[/B] - YAML for one server, MySQL across servers
-[*] [B]Languages[/B] - English, Dutch, Spanish, French, Russian, Turkish, Chinese, Brazilian Portuguese
+[*] [B]Languages[/B] - English, German, Dutch, Spanish, French, Russian, Turkish, Chinese, Brazilian Portuguese
 [/LIST]
 
 
@@ -66,7 +66,7 @@ or back up and delete yours, then restart.
 
 [SIZE=5][B]Voucher shop[/B][/SIZE]
 
-Sell flight time as vouchers. Prices, durations and items are yours to set in [ICODE]voucher-gui.yml[/ICODE].
+Sell flight time as vouchers. Prices, durations and items are yours to set in [ICODE]config.yml[/ICODE], and the shop layout in [ICODE]voucher-gui.yml[/ICODE]. Large purchases ask for confirmation first.
 
 [IMG]https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/ezflytime-voucher-shop.png[/IMG]
 
@@ -161,7 +161,7 @@ integrations:
 [*] [ICODE]/flytime give <player> <time>[/ICODE] - Add flight time (e.g. [ICODE]10m[/ICODE], [ICODE]1h[/ICODE]).
 [*] [ICODE]/flytime set <player> <time>[/ICODE] - Set a player's flight time exactly.
 [*] [ICODE]/flytime remove <player> <time>[/ICODE] - Remove flight time from a player.
-[*] [ICODE]/flytime top[/ICODE] - Show the fly-time leaderboard.
+[*] [ICODE]/ezflytime top[/ICODE] - Show the fly-time leaderboard.
 [*] [ICODE]/flyvoucher give <player> <voucherId> [amount][/ICODE] - Give vouchers to a player.
 [*] [ICODE]/ezflytime reload[/ICODE] - Reload all configuration files.
 [*] [ICODE]/ezflytime maxsingle <player> [on|off|toggle][/ICODE] - Bypass the per-session cap for a player.
@@ -174,6 +174,8 @@ integrations:
 [*] [ICODE]ezflytime.fly[/ICODE] - Toggle flight (default: [ICODE]true[/ICODE])
 [*] [ICODE]ezflytime.flytime[/ICODE] - View remaining time (default: [ICODE]true[/ICODE])
 [*] [ICODE]ezflytime.top[/ICODE] - View leaderboard (default: [ICODE]true[/ICODE])
+[*] [ICODE]ezflytime.buy[/ICODE] - Buy vouchers (default: [ICODE]true[/ICODE])
+[*] [ICODE]ezflytime.buy.bypass[/ICODE] - Skip the purchase confirmation (default: [ICODE]false[/ICODE])
 [*] [ICODE]ezflytime.bypass[/ICODE] - Keep flight when time runs out (default: [ICODE]false[/ICODE])
 [*] [ICODE]ezflytime.give[/ICODE] - Give vouchers to players (default: [ICODE]op[/ICODE])
 [*] [ICODE]ezflytime.reload[/ICODE] - Reload configuration (default: [ICODE]op[/ICODE])
@@ -199,6 +201,11 @@ integrations:
 [*] [B]PlaceholderAPI[/B] - register fly-time placeholders for scoreboards and GUIs
 [*] [B]mcMMO[/B] - grant flight time based on skill level thresholds
 [/LIST]
+
+
+[SIZE=5][B]Developer API[/B][/SIZE]
+
+Other plugins can read and change flight time and react to changes and voucher redemptions with Bukkit events. See the [URL='https://ez-plugins.github.io/EzFlyTime/developer-api.html']Developer API documentation[/URL].
 
 
 [SIZE=5][B]Languages[/B][/SIZE]

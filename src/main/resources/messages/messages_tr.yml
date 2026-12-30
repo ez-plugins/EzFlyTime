@@ -41,6 +41,7 @@ messages:
   flytime-invalid-time: '&cGeçersiz süre formatı. Şunları kullanın: 30s, 5m, 1h veya sadece sayı (dakika olarak kabul edilir).'
   flytime-player-not-found: '&c{player} adlı oyuncu çevrimdışı.'
   flytime-error: '&cUçuş süresi yönetilirken bir hata oluştu.'
+  flytime-blocked: '&cBaşka bir eklenti bu uçuş süresi değişikliğini engelledi.'
   flytime-given: '&a{player} adlı oyuncuya {time} uçuş süresi verildi.'
   flytime-received: '&aUçuş süreniz {time} olarak ayarlandı.'
   flytime-set: '&a{player} adlı oyuncunun uçuş süresi {time} olarak ayarlandı.'

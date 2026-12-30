@@ -1,6 +1,7 @@
 package com.ezflytime.voucher;
 
 import com.ezflytime.EzFlyTimePlugin;
+import com.ezflytime.api.FlyTimeCause;
 import com.ezflytime.bootstrap.ServiceRegistry;
 import com.ezflytime.flight.FlyTimeManager;
 import com.ezflytime.storage.VoucherStorage;
@@ -184,14 +185,14 @@ class VoucherRedemptionIssuesTest {
         PlayerInteractEvent firstEvent = buildRightClickMainHandEvent();
         manager.onVoucherUse(firstEvent);
         // Confirm the first redemption was processed
-        verify(flyTimeManager, times(1)).addTime(any(Player.class), anyInt(), eq(false));
+        verify(flyTimeManager, times(1)).addTime(any(Player.class), anyInt(), eq(false), eq(FlyTimeCause.VOUCHER));
 
         // Second right-click within the 1-second cooldown window
         PlayerInteractEvent secondEvent = buildRightClickMainHandEvent();
         manager.onVoucherUse(secondEvent);
 
         // No additional flight time must be granted ...
-        verify(flyTimeManager, times(1)).addTime(any(Player.class), anyInt(), eq(false));
+        verify(flyTimeManager, times(1)).addTime(any(Player.class), anyInt(), eq(false), eq(FlyTimeCause.VOUCHER));
 
         // ... AND the event must be cancelled so the interaction does not
         // propagate. BUG: the cooldown guard currently returns early without
@@ -228,6 +229,21 @@ class VoucherRedemptionIssuesTest {
         // To avoid a double message the 3-arg overload must be used with
         // notify=false.  BUG: currently the 2-arg overload (notify=true) is
         // called, causing messages.flight-added to be sent as well.
-        verify(flyTimeManager).addTime(player, 120, false);
+        verify(flyTimeManager).addTime(player, 120, false, FlyTimeCause.VOUCHER);
+    }
+
+    @Test
+    void cancelledRedeemEventKeepsTheVoucher() {
+        org.bukkit.plugin.PluginManager pluginManager = ezPlugin.getServer().getPluginManager();
+        org.mockito.Mockito.doAnswer(inv -> {
+            ((com.ezflytime.api.event.VoucherRedeemEvent) inv.getArgument(0)).setCancelled(true);
+            return null;
+        }).when(pluginManager).callEvent(any(com.ezflytime.api.event.VoucherRedeemEvent.class));
+
+        manager.onVoucherUse(buildRightClickMainHandEvent());
+
+        verify(flyTimeManager, org.mockito.Mockito.never())
+                .addTime(any(Player.class), anyInt(), eq(false), eq(FlyTimeCause.VOUCHER));
+        org.junit.jupiter.api.Assertions.assertEquals(3, voucherItem.getAmount());
     }
 }

@@ -41,6 +41,7 @@ messages:
   flytime-invalid-time: '&cНекорректный формат времени. Используйте: 30s, 5m, 1h или просто число (минуты).'
   flytime-player-not-found: '&cИгрок {player} не в сети.'
   flytime-error: '&cПроизошла ошибка при управлении временем полёта.'
+  flytime-blocked: '&cДругой плагин заблокировал это изменение времени полёта.'
   flytime-given: '&aВы выдали {player} {time} времени полёта.'
   flytime-received: '&aВы получили {time} времени полёта.'
   flytime-set: '&aВремя полёта {player} установлено на {time}.'

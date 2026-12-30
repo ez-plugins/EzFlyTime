@@ -41,6 +41,7 @@ messages:
   flytime-invalid-time: '&c无效的时间格式。请使用如: 30s, 5m, 1h，或仅输入数字（默认为分钟）。'
   flytime-player-not-found: '&c玩家 {player} 不在线。'
   flytime-error: '&c管理飞行时间时发生错误。'
+  flytime-blocked: '&c其他插件阻止了这次飞行时间变更。'
   flytime-given: '&a已给予 {player} {time} 飞行时间。'
   flytime-received: '&a你收到了 {time} 飞行时间。'
   flytime-set: '&a已将 {player} 的飞行时间设置为 {time}。'

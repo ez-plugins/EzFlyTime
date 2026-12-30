@@ -41,6 +41,7 @@ messages:
   flytime-invalid-time: '&cFormato de tiempo inválido. Usa formatos como: 30s, 5m, 1h, o solo números (asumidos como minutos).'
   flytime-player-not-found: '&cEl jugador {player} no está en línea.'
   flytime-error: '&cOcurrió un error al gestionar el tiempo de vuelo.'
+  flytime-blocked: '&cOtro plugin bloqueó ese cambio de tiempo de vuelo.'
   flytime-given: '&aDiste {time} de tiempo de vuelo a {player}.'
   flytime-received: '&aRecibiste {time} de tiempo de vuelo.'
   flytime-set: '&aEstableciste el tiempo de vuelo de {player} a {time}.'

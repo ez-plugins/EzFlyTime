@@ -3,6 +3,26 @@
 All notable changes to EzFlyTime are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.6.0] - 2026-12-30
+
+### Added
+
+- Purchase confirmation menu in the voucher shop, with a `confirm-menu` section in
+  [`voucher-gui.yml`](https://ez-plugins.github.io/EzFlyTime/config/voucher-gui.html).
+- Developer API: the `EzFlyTimeAPI` service and the `FlyTimeChangeEvent`, `FlyTimeExpireEvent` and
+  `VoucherRedeemEvent` events. See the [Developer API documentation](https://ez-plugins.github.io/EzFlyTime/developer-api.html).
+- `flytime-blocked` message, shown when another plugin blocks a `/flytime` change.
+
+### Fixed
+
+- `purchase.confirm-expensive` had no effect: expensive GUI purchases went through without asking.
+- README and [documentation](https://ez-plugins.github.io/EzFlyTime/): commands, permissions, configuration files and languages.
+
+### Upgrade notes
+
+- `confirm-expensive` is `true` in the bundled `voucher-gui.yml`, so GUI purchases of
+  `confirm-threshold` (default 1000) or more now ask first. Set it to `false` to keep one-click buying.
+
 ## [3.5.0] - 2026-12-28
 
 ### Added

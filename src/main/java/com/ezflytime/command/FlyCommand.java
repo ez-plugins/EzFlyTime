@@ -1,6 +1,7 @@
 package com.ezflytime.command;
 
 import com.ezflytime.EzFlyTimePlugin;
+import com.ezflytime.api.FlyTimeCause;
 import com.ezflytime.config.ConfigManager;
 import com.ezflytime.flight.FlyTimeManager;
 import com.ezflytime.util.TimeFormatter;
@@ -240,27 +241,39 @@ public class FlyCommand implements CommandExecutor, TabCompleter {
             // Execute the command
             switch (subCommand) {
                 case "give":
-                    flyTimeManager.addTime(targetPlayer, seconds, false);
+                    int added = flyTimeManager.addTime(targetPlayer, seconds, false, FlyTimeCause.ADMIN_COMMAND);
+                    if (added == FlyTimeManager.CANCELLED) {
+                        sendBlocked(sender);
+                        break;
+                    }
                     com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.flytime-given")
                             .replace("{player}", targetPlayer.getName())
-                            .replace("{time}", formatTime(seconds)));
+                            .replace("{time}", formatTime(added > 0 ? added : seconds)));
                     targetPlayer.sendMessage(plugin.getMessage("messages.flytime-received")
-                            .replace("{time}", formatTime(seconds)));
+                            .replace("{time}", formatTime(added > 0 ? added : seconds)));
                     break;
 
                 case "set":
-                    flyTimeManager.setTime(targetPlayer, seconds, false);
+                    if (!flyTimeManager.setTime(targetPlayer, seconds, false, FlyTimeCause.ADMIN_COMMAND)) {
+                        sendBlocked(sender);
+                        break;
+                    }
+                    int total = flyTimeManager.getRemainingSeconds(targetPlayer);
                     com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.flytime-set")
                             .replace("{player}", targetPlayer.getName())
-                            .replace("{time}", formatTime(seconds)));
+                            .replace("{time}", formatTime(total)));
                     targetPlayer.sendMessage(plugin.getMessage("messages.flytime-set-received")
-                            .replace("{time}", formatTime(seconds)));
+                            .replace("{time}", formatTime(total)));
                     break;
 
                 case "remove":
                     int currentTime = flyTimeManager.getRemainingSeconds(targetPlayer);
-                    int actualRemoved = Math.min(currentTime, seconds);
-                    flyTimeManager.setTime(targetPlayer, Math.max(0, currentTime - seconds), false);
+                    if (!flyTimeManager.setTime(targetPlayer, Math.max(0, currentTime - seconds), false,
+                            FlyTimeCause.ADMIN_COMMAND)) {
+                        sendBlocked(sender);
+                        break;
+                    }
+                    int actualRemoved = Math.max(0, currentTime - flyTimeManager.getRemainingSeconds(targetPlayer));
                     com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.flytime-removed")
                             .replace("{player}", targetPlayer.getName())
                             .replace("{time}", formatTime(actualRemoved)));
@@ -270,6 +283,10 @@ public class FlyCommand implements CommandExecutor, TabCompleter {
             }
         });
         return true;
+    }
+
+    private void sendBlocked(CommandSender sender) {
+        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.flytime-blocked"));
     }
 
     private boolean hasUnlimitedFlight(Player player) {
