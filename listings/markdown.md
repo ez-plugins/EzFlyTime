@@ -247,3 +247,7 @@ EzFlyTime is part of the Ez plugin series. Check the project pages for supported
 - [Teams API](https://modrinth.com/plugin/teams-api) - Vault-style bridge API for team plugins
 
 All projects: <https://modrinth.com/user/Shadow48402>
+
+[![Get EzFlyTime release pings on Discord](https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/discord-pings-button.png)](https://discord.gg/yWP95XfmBS)
+
+Only want EzFlyTime release news? Join the Discord and pick the EzFlyTime role under Channels & Roles. Releases ping that role instead of everyone.
