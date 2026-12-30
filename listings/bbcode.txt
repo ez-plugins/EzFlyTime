@@ -249,3 +249,6 @@ EzFlyTime is part of the Ez plugin series. Check the project pages for supported
 [/LIST]
 
 All projects: [URL]https://modrinth.com/user/Shadow48402[/URL]
+
+[CENTER][URL='https://discord.gg/yWP95XfmBS'][IMG]https://raw.githubusercontent.com/ez-plugins/EzFlyTime/main/listings/images/discord-pings-button.png[/IMG][/URL][/CENTER]
+Only want EzFlyTime release news? Join the Discord and pick the EzFlyTime role under Channels & Roles. Releases ping that role instead of everyone.
