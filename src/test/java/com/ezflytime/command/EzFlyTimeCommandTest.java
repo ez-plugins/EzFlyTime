@@ -30,6 +30,10 @@ class EzFlyTimeCommandTest extends CommandTestBase {
     @Test
     void helpIsShownWhenNoArgs() {
         CommandSender sender = mock(CommandSender.class);
+        for (String permission : new String[]{"ezflytime.top", "ezflytime.reload",
+                "ezflytime.maxsingle.manage", "ezflytime.info"}) {
+            when(sender.hasPermission(permission)).thenReturn(true);
+        }
         Command command = mock(Command.class);
         when(command.getName()).thenReturn("ezflytime");
 
@@ -38,7 +42,31 @@ class EzFlyTimeCommandTest extends CommandTestBase {
         boolean result = subject.onCommand(sender, command, "ezflytime", new String[0]);
 
         assert result;
-        verify(sender, times(5)).sendMessage(anyString());
+        verify(sender, times(6)).sendMessage(anyString());
+    }
+
+    @Test
+    void helpOnlyListsWhatAPlayerMayUse() {
+        CommandSender sender = mock(CommandSender.class);
+        when(sender.hasPermission("ezflytime.top")).thenReturn(true);
+        Command command = mock(Command.class);
+
+        new EzFlyTimeCommand(plugin).onCommand(sender, command, "ezflytime", new String[0]);
+
+        verify(sender).sendMessage("messages.help-top");
+        verify(sender, never()).sendMessage("messages.help-reload");
+        verify(sender, never()).sendMessage("messages.help-info");
+        verify(sender, times(3)).sendMessage(anyString());
+    }
+
+    @Test
+    void commandItselfNeedsNoPermissionSoPlayersCanSeeTheLeaderboard() {
+        org.bukkit.configuration.file.YamlConfiguration pluginYml =
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(
+                        getClass().getClassLoader().getResourceAsStream("plugin.yml"),
+                        java.nio.charset.StandardCharsets.UTF_8));
+
+        org.junit.jupiter.api.Assertions.assertNull(pluginYml.getString("commands.ezflytime.permission"));
     }
 
     @Test

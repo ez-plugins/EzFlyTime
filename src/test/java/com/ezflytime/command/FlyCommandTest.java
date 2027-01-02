@@ -244,28 +244,33 @@ class FlyCommandTest extends CommandTestBase {
     }
 
     // =========================================================================
-    // Issue 5 – parseTimeString boundary ambiguity at 60
+    // Issue 5 – time arguments: bare numbers and mistyped input
     // =========================================================================
 
-    /**
-     * When a plain number (no unit suffix) is provided, {@code parseTimeString}
-     * treats values {@code <= 60} as <em>minutes</em> and values {@code > 60}
-     * as <em>seconds</em>.  This creates a silent, 60× discontinuity at the
-     * boundary:
-     *
-     * <pre>
-     *   /flytime give player 60   →  3 600 s  (1 hour — treated as minutes)
-     *   /flytime give player 61   →     61 s  (treated as seconds)
-     * </pre>
-     *
-     * An admin who types {@code 60} intending to grant 60 seconds actually
-     * grants one full hour.
-     *
-     * <p><b>Current status</b>: both assertions PASS — this test documents the
-     * existing (surprising) behaviour so it can be caught when a fix is applied.
-     */
-    @Test
-    void parseTimeStringAmbiguousBoundaryAt60() {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "0, 0", "5, 300", "60, 3600", "90s, 90", "5m, 300", "1h, 3600", "1h30m, 5400",
+            "5M30S, 330", "3600s, 3600"
+    })
+    void acceptsMinutesUpTo60AndTimesWithUnits(String input, int seconds) {
+        FlyTimeManager flyTimeManager = giveToOnlineTarget(input);
+
+        verify(flyTimeManager).addTime(org.mockito.ArgumentMatchers.any(Player.class),
+                org.mockito.ArgumentMatchers.eq(seconds), org.mockito.ArgumentMatchers.eq(false),
+                org.mockito.ArgumentMatchers.eq(FlyTimeCause.ADMIN_COMMAND));
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "61", "3600", "abc", "-5", "5d", "1h30", "m", "1.5h", "5 m", "99999999999s", "999999999h"
+    })
+    void rejectsAmbiguousAndMistypedTimes(String input) {
+        FlyTimeManager flyTimeManager = giveToOnlineTarget(input);
+
+        org.mockito.Mockito.verifyNoInteractions(flyTimeManager);
+    }
+
+    private FlyTimeManager giveToOnlineTarget(String time) {
         FlyTimeManager flyTimeManager = mock(FlyTimeManager.class);
         when(serviceRegistry.getFlyTimeManager()).thenReturn(flyTimeManager);
 
@@ -279,17 +284,8 @@ class FlyCommandTest extends CommandTestBase {
         Command command = mock(Command.class);
         when(command.getName()).thenReturn("flytime");
 
-        FlyCommand subject = new FlyCommand(plugin);
-
-        // "60" with no unit: ≤ 60 threshold → treated as 60 minutes = 3 600 s
-        subject.onCommand(sender, command, "flytime", new String[]{"give", "target", "60"});
-        verify(flyTimeManager).addTime(target, 3600, false, FlyTimeCause.ADMIN_COMMAND);
-
-        // "61" with no unit: > 60 threshold → treated as 61 seconds
-        subject.onCommand(sender, command, "flytime", new String[]{"give", "target", "61"});
-        verify(flyTimeManager).addTime(target, 61, false, FlyTimeCause.ADMIN_COMMAND);
-        // The two results are 3 600 s vs 61 s — a 58× difference for adjacent
-        // inputs, which is likely unintentional.
+        new FlyCommand(plugin).onCommand(sender, command, "flytime", new String[]{"give", "target", time});
+        return flyTimeManager;
     }
 
     // =========================================================================

@@ -5,6 +5,7 @@ import com.ezflytime.api.FlyTimeCause;
 import com.ezflytime.api.event.FlyTimeChangeEvent;
 import com.ezflytime.api.event.FlyTimeExpireEvent;
 import com.ezflytime.storage.FlyTimeStorage;
+import com.ezflytime.storage.SharedFlyTimeStorage;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -80,6 +81,11 @@ public class FlyTimeManager implements Listener {
     private ServerScheduler.Task autoSaveTask;
     private ServerScheduler.Task shapeTask;
     private volatile boolean running;
+    // Set once this manager stops applying database changes; guarded by the shared storage's monitor.
+    private boolean retired;
+    // Ticks after a join at which shared storage is read again. The server the player came from may
+    // save their data only after they arrive here.
+    private static final long[] JOIN_SYNC_DELAYS = {1L, 40L, 200L};
     private final Set<UUID> pendingTicks = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final FlyTimeStorage storage;
     private final long autoSaveIntervalTicks;
@@ -128,13 +134,15 @@ public class FlyTimeManager implements Listener {
         int currentTime = remainingSeconds.getOrDefault(uuid, 0);
         debug("Granting %d seconds of flight time to %s (%s). Previous total: %d seconds.",
                 seconds, player.getName(), uuid, currentTime);
-        FlyTimeChangeEvent event = callChangeEvent(player, currentTime, currentTime + seconds, cause);
+        int requested = (int) Math.min(Integer.MAX_VALUE, (long) currentTime + seconds);
+        FlyTimeChangeEvent event = callChangeEvent(player, currentTime, requested, cause);
         int newTime = event.getNewSeconds();
         if (event.isCancelled() || (seconds > 0 && newTime <= currentTime)) {
             return CANCELLED;
         }
         int added = newTime - currentTime;
-        remainingSeconds.put(uuid, newTime);
+        // Add the difference, as a database sync may have changed the total meanwhile.
+        newTime = addSeconds(uuid, added);
         debug("Updated flight time for %s (%s): %d seconds total.",
                 player.getName(), uuid, newTime);
         bossBarHandler.setInitialFlight(uuid, newTime);
@@ -148,6 +156,11 @@ public class FlyTimeManager implements Listener {
                     .replace("{total}", String.valueOf(newTime)));
         }
         return added;
+    }
+
+    private int addSeconds(UUID uuid, int change) {
+        return remainingSeconds.compute(uuid, (id, current) -> (int) Math.max(0,
+                Math.min(Integer.MAX_VALUE, (current == null ? 0L : current) + change)));
     }
 
     private FlyTimeChangeEvent callChangeEvent(Player player, int oldSeconds, int newSeconds, FlyTimeCause cause) {
@@ -361,6 +374,9 @@ public class FlyTimeManager implements Listener {
         suspendedFlight.remove(id);
         activelyFlying.remove(id);
         sessionStartRemaining.remove(id);
+        if (storage instanceof SharedFlyTimeStorage && plugin.isEnabled()) {
+            ServerScheduler.async(plugin, () -> syncPlayer(id));
+        }
     }
 
     private void enableFlight(Player player) {
@@ -558,11 +574,11 @@ public class FlyTimeManager implements Listener {
         if (seconds == null) return;
         if (seconds <= 0) {
             plugin.getServer().getPluginManager().callEvent(new FlyTimeExpireEvent(player));
-            // A listener may have granted more time.
-            if (getRemainingSeconds(uuid) > 0) return;
+            // A listener or a database sync may have granted more time.
+            Integer current = remainingSeconds.get(uuid);
+            if (current != null && (current > 0 || !remainingSeconds.remove(uuid, current))) return;
             debug("Flight time exhausted for %s (%s). Removing countdown state.",
                     player.getName(), uuid);
-            remainingSeconds.remove(uuid);
             activelyFlying.remove(uuid);
             bossBarHandler.reset(uuid);
             actionBarHandler.reset(uuid);
@@ -592,7 +608,7 @@ public class FlyTimeManager implements Listener {
         if (warningsEnabled && FlightTimeWarnings.shouldWarn(seconds, updatedSeconds, warningThresholds)) {
             player.sendMessage(plugin.getMessage("messages.flight-time-low").replace("{seconds}", String.valueOf(updatedSeconds)));
         }
-        remainingSeconds.put(uuid, updatedSeconds);
+        remainingSeconds.computeIfPresent(uuid, (id, current) -> Math.max(0, current - 1));
         bossBarHandler.update(player, remainingSeconds.getOrDefault(uuid, 0));
         actionBarHandler.update(player, remainingSeconds.getOrDefault(uuid, 0));
 
@@ -637,6 +653,7 @@ public class FlyTimeManager implements Listener {
      */
     public void dispose() {
         stop();
+        retire();
         if (ServerScheduler.isFolia()) {
             // Region threads may already be stopped during Folia shutdown.
             HandlerList.unregisterAll(this);
@@ -662,10 +679,20 @@ public class FlyTimeManager implements Listener {
         HandlerList.unregisterAll(restrictions);
     }
 
+    /** Stops applying database changes, so that a reload can copy the values to a new manager. */
+    public void retire() {
+        if (storage instanceof SharedFlyTimeStorage) {
+            synchronized (storage) {
+                retired = true;
+            }
+        }
+    }
+
     private void startAutoSaveTask() {
         if (autoSaveIntervalTicks <= 0 || autoSaveTask != null) return;
         autoSaveTask = ServerScheduler.repeat(plugin, () -> {
-            if (ServerScheduler.isFolia()) {
+            // Shared storage is also read back here, which is too slow for the server thread.
+            if (ServerScheduler.isFolia() || storage instanceof SharedFlyTimeStorage) {
                 ServerScheduler.async(plugin, this::saveIfRunning);
             } else {
                 saveData();
@@ -674,10 +701,20 @@ public class FlyTimeManager implements Listener {
     }
 
     private synchronized void saveIfRunning() {
-        if (running) saveData();
+        if (!running) return;
+        if (storage instanceof SharedFlyTimeStorage) {
+            synchronized (storage) {
+                if (!retired) saveData();
+            }
+        } else {
+            saveData();
+        }
     }
 
     private void loadData() {
+        // A reload carries the values over with restoreState; reading them again would drop
+        // changes that have not been saved yet.
+        if (storage instanceof SharedFlyTimeStorage shared && shared.isLoaded()) return;
         debug("Loading stored flight time data from storage.");
         Map<UUID, Integer> loaded = storage.loadFlyTimes();
         debug("Loaded %d flight time entries from storage.", loaded.size());
@@ -688,32 +725,85 @@ public class FlyTimeManager implements Listener {
     public synchronized void saveData() {
         debug("Saving %d flight time entries to storage.", remainingSeconds.size());
         remainingSeconds.forEach((uuid, seconds) -> debug(" - %s retaining %d seconds.", uuid, seconds));
-        storage.saveFlyTimes(new HashMap<>(remainingSeconds));
+        if (storage instanceof SharedFlyTimeStorage shared) {
+            synchronized (storage) {
+                shared.sync(new HashMap<>(remainingSeconds)).forEach(this::applyStoredChange);
+            }
+        } else {
+            storage.saveFlyTimes(new HashMap<>(remainingSeconds));
+        }
         debug("Flight time data save complete.");
+    }
+
+    /** Saves one player's changes to shared storage and picks up changes made on other servers. */
+    void syncPlayer(UUID uuid) {
+        if (!(storage instanceof SharedFlyTimeStorage shared)) return;
+        synchronized (storage) {
+            if (retired) return;
+            int change = shared.sync(uuid, getRemainingSeconds(uuid));
+            if (change != 0) applyStoredChange(uuid, change);
+        }
+    }
+
+    private void applyStoredChange(UUID uuid, int change) {
+        boolean hadTime = getRemainingSeconds(uuid) > 0;
+        addSeconds(uuid, change);
+        debug("Another server changed the flight time of %s by %d seconds.", uuid, change);
+        if (!running) return;
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null) {
+            remainingSeconds.remove(uuid, 0); // Used up elsewhere: drop it from the leaderboard.
+        } else {
+            ServerScheduler.delayedEntity(plugin, player, () -> showStoredChange(player, hadTime, change));
+        }
+    }
+
+    private void showStoredChange(Player player, boolean hadTime, int change) {
+        int seconds = getRemainingSeconds(player);
+        if (!running || !player.isOnline() || seconds <= 0) return; // The countdown handles zero.
+        if (!hadTime) {
+            restoreFlight(player);
+            return;
+        }
+        // Keep the per-session limit counting only what was flown here.
+        sessionStartRemaining.computeIfPresent(player.getUniqueId(), (id, start) -> start + change);
+        bossBarHandler.setInitialFlight(player.getUniqueId(), seconds);
+        actionBarHandler.setInitialFlight(player.getUniqueId(), seconds);
     }
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         reconcileRestrictions(player, player.getLocation());
-        if (getRemainingSeconds(player) > 0) {
-            enableFlight(player);
-            if (plugin.getConfig().getBoolean("flight.auto-fly-on-join", false)) {
-                // Wait a tick so the player's join state (location, gamemode) is fully applied
-                ServerScheduler.delayedEntity(plugin, player, () -> {
-                    if (!player.isOnline() || getRemainingSeconds(player) <= 0 || !restrictions.allows(player, player.getLocation())) {
-                        return;
-                    }
-                    player.setAllowFlight(true);
-                    // Start flying even when joining on the ground so players never need to re-toggle
-                    if (player.getGameMode() != GameMode.SPECTATOR) {
-                        player.setFlying(true);
-                    }
-                    if (isFlightEngaged(player)) {
-                        markActive(player);
-                    }
-                });
+        if (storage instanceof SharedFlyTimeStorage) {
+            UUID id = player.getUniqueId();
+            for (long delay : JOIN_SYNC_DELAYS) {
+                ServerScheduler.asyncLater(plugin, () -> syncPlayer(id), delay);
             }
+        }
+        if (getRemainingSeconds(player) > 0) {
+            restoreFlight(player);
+        }
+    }
+
+    /** Gives a player who has time left their flight back, as on join. */
+    private void restoreFlight(Player player) {
+        enableFlight(player);
+        if (plugin.getConfig().getBoolean("flight.auto-fly-on-join", false)) {
+            // Wait a tick so the player's join state (location, gamemode) is fully applied
+            ServerScheduler.delayedEntity(plugin, player, () -> {
+                if (!player.isOnline() || getRemainingSeconds(player) <= 0 || !restrictions.allows(player, player.getLocation())) {
+                    return;
+                }
+                player.setAllowFlight(true);
+                // Start flying even when joining on the ground so players never need to re-toggle
+                if (player.getGameMode() != GameMode.SPECTATOR) {
+                    player.setFlying(true);
+                }
+                if (isFlightEngaged(player)) {
+                    markActive(player);
+                }
+            });
         }
     }
 

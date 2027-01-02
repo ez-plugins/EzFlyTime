@@ -46,6 +46,23 @@ public final class ServerScheduler {
         }
     }
 
+    /** Runs off the server thread after a delay in ticks. */
+    public static void asyncLater(Plugin plugin, Runnable action, long delayTicks) {
+        if (!isFolia()) {
+            Bukkit.getScheduler().runTaskLaterAsynchronously(plugin, action, delayTicks);
+            return;
+        }
+        try {
+            Object scheduler = Server.class.getMethod("getAsyncScheduler").invoke(Bukkit.getServer());
+            Consumer<Object> callback = ignored -> action.run();
+            invoke("io.papermc.paper.threadedregions.scheduler.AsyncScheduler", scheduler, "runDelayed",
+                    new Class<?>[]{Plugin.class, Consumer.class, long.class, java.util.concurrent.TimeUnit.class},
+                    plugin, callback, delayTicks * 50L, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot access async scheduler", e);
+        }
+    }
+
     private static Object invoke(String type, Object receiver, String method, Class<?>[] types, Object... args) {
         try {
             return Class.forName(type).getMethod(method, types).invoke(receiver, args);

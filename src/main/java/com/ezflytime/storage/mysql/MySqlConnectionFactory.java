@@ -19,7 +19,8 @@ public class MySqlConnectionFactory {
                                   String username, String password, boolean useSsl) {
         this.plugin = plugin;
         this.jdbcUrl = "jdbc:mysql://" + host + ":" + port + "/" + database +
-                "?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC";
+                "?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC" +
+                "&connectTimeout=5000&socketTimeout=30000";
         this.username = username;
         this.password = password;
         this.useSsl = useSsl;

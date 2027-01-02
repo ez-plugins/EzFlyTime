@@ -40,8 +40,8 @@ public class CommandRegistrar {
             null));
         COMMAND_METADATA.put("ezflytime", new CommandMetadata(
                 "EzFlyTime plugin administration commands",
-            "/<command> reload|maxsingle <player> [on|off|toggle]",
-                "ezflytime.admin"));
+            "/<command> top|info <player>|maxsingle <player> [on|off|toggle]|reload|help",
+                null));
         COMMAND_METADATA.put("flyparticles", new CommandMetadata(
             "Open particle selection",
             "/<command>",
