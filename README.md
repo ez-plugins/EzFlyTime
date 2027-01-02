@@ -22,6 +22,7 @@ Documentation at a glance:
 - [Permissions](docs/permissions.md)
 - [Configuration Reference](docs/config/config.md)
 - [Integrations](docs/integrations/vault-economy.md)
+- [Developer API](docs/developer-api.md)
 - [Messages & Localization](docs/messages-localization.md)
 - [Operations & Troubleshooting](docs/operations-troubleshooting.md)
 
@@ -31,7 +32,8 @@ Documentation at a glance:
 - Setup presets, read-only diagnostics and permission-based flight speed controls.
 - Configurable time format for `{time}` and `{duration}` (e.g. `HH:MM:SS`, `MM:SS`, `Dd HH:MM:SS`).
 - Physical voucher items with PDC-backed identity and duplicate detection.
-- In-game GUI shop for buying vouchers with Vault economy integration.
+- In-game GUI shop for buying vouchers with Vault economy integration and a confirmation step for large purchases.
+- Developer API and Bukkit events for other plugins.
 - 17 ready-made flight trails, including animated wings, halos and helixes, with an unlockable shop.
 - Configurable price formatting (`money-format` in `config.yml`).
 - Auto-flight rewards: flat, permission-based, or tied to mcMMO skill levels.
@@ -39,7 +41,7 @@ Documentation at a glance:
 - YAML or MySQL storage.
 - PlaceholderAPI placeholders for scoreboards, chat formats, and GUIs.
 - Optional [TeamsAPI](https://modrinth.com/plugin/teams-api) integration: `/f fly` team subcommand and claimed-chunks flight restriction.
-- Multilingual messages: English, Dutch, Spanish, French, Russian, Turkish, Chinese.
+- Multilingual messages: English, German, Dutch, Spanish, French, Portuguese (Brazil), Russian, Turkish, Chinese.
 
 ## Compatibility
 
@@ -78,10 +80,10 @@ EzFlyTime runs safely even when optional integrations are missing.
 
 ### Player commands
 
-- `/flyspeed <level|reset>` - Change managed flight speed.
-
 - `/fly` - Toggle flight.
-- `/flytime` - Show remaining fly time.
+- `/fly time` - Show remaining fly time.
+- `/flytime` - Open the voucher shop, or show remaining fly time if the shop is off.
+- `/flyspeed <level|reset>` - Change managed flight speed.
 - `/flyparticles` - Manage particle trails.
 - `/flyvoucher buy <id> [amount]` - Purchase a voucher with server currency.
 
@@ -89,13 +91,16 @@ EzFlyTime runs safely even when optional integrations are missing.
 
 - `/ezflytime diagnose` - Check configuration and integrations.
 - `/ezflytime preset list` / `/ezflytime preset apply <name>` - Apply a setup preset.
-- [Preset, diagnostic and speed guide](docs/setup-presets-and-speed.md)
-
+- `/ezflytime info <player>` - Show a player's flight information.
+- `/ezflytime maxsingle <player> [on|off|toggle]` - Manage the session limit bypass.
+- `/ezflytime top` - Show the fly-time leaderboard.
 - `/flytime give <player> <time>` - Add flight time (e.g. `10m`, `1h`).
 - `/flytime set <player> <time>` - Set flight time exactly.
 - `/flytime remove <player> <time>` - Remove flight time.
 - `/flyvoucher give <player> <id> [amount]` - Give vouchers to a player.
-- `/ezflytime reload` - Reload configuration files. Folia requires a server restart.
+- `/ezflytime reload` or `/flytime reload` - Reload configuration files. Folia requires a server restart.
+
+See the [preset, diagnostic and speed guide](docs/setup-presets-and-speed.md).
 
 ## Permissions
 
@@ -103,18 +108,25 @@ EzFlyTime runs safely even when optional integrations are missing.
 | :--- | :--- | :--- |
 | `ezflytime.fly` | `true` | Use `/fly` |
 | `ezflytime.flytime` | `true` | Use `/flytime` |
+| `ezflytime.speed` | `true` | Use `/flyspeed` (levels 1-2) |
+| `ezflytime.speed.<1-10>` | `false` | Raise the highest `/flyspeed` level |
+| `ezflytime.buy` | `true` | Buy vouchers |
+| `ezflytime.buy.bypass` | `false` | Skip the purchase confirmation |
 | `ezflytime.bypass` | `false` | Keep flight when time runs out |
 | `ezflytime.give` | `op` | Give vouchers with `/flyvoucher give` |
 | `ezflytime.reload` | `op` | Reload configuration |
-| `ezflytime.admin` | `op` | All `/ezflytime` admin commands |
+| `ezflytime.admin` | `op` | Use `/ezflytime` and `/flytime give\|set\|remove` |
 | `ezflytime.teams.fly.bypass` | `false` | Exempt from TeamsAPI claimed-chunks restriction |
+
+The [permissions page](docs/permissions.md) lists every node.
 
 ## Configuration Files
 
 | File | Purpose |
 | :--- | :--- |
 | `config.yml` | Core settings: storage, display, flight, boss bar, vouchers, auto-rewards |
-| `particles.yml` | Particle trail definitions and speed thresholds |
+| `trails.yml` | Flight trails players can pick and buy |
+| `particles.yml` | Fallback trail effects and speed thresholds |
 | `particle-shop-gui.yml` | Particle shop GUI layout |
 | `voucher-gui.yml` | Voucher shop GUI layout |
 | `mcmmo.yml` | mcMMO skill reward tiers |

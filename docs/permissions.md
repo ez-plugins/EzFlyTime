@@ -9,11 +9,17 @@ nav_order: 4
 | :--- | :--- | :--- |
 | `ezflytime.fly` | `true` | Use `/fly` to toggle flight |
 | `ezflytime.flytime` | `true` | Use `/flytime` to view remaining time |
-| `ezflytime.top` | `true` | View the fly-time leaderboard with `/flytime top` |
+| `ezflytime.top` | `true` | View the fly-time leaderboard with `/ezflytime top` (the `/ezflytime` command itself needs `ezflytime.admin`) |
+| `ezflytime.speed` | `true` | Use `/flyspeed` (levels 1-2) |
+| `ezflytime.speed.<1-10>` | `false` | Raise the highest `/flyspeed` level |
+| `ezflytime.buy` | `true` | Buy vouchers |
+| `ezflytime.buy.bypass` | `false` | Skip the purchase confirmation |
+| `ezflytime.diagnose` | `op` | Run `/ezflytime diagnose` |
+| `ezflytime.preset` | `op` | Apply setup presets |
 | `ezflytime.give` | `op` | Give vouchers to players with `/flyvoucher give` |
 | `ezflytime.reload` | `op` | Reload configuration with `/flytime reload` or `/ezflytime reload` |
 | `ezflytime.info` | `op` | View player flight info with `/ezflytime info <player>` |
-| `ezflytime.admin` | `op` | Access all `/ezflytime` administration subcommands |
+| `ezflytime.admin` | `op` | Use `/ezflytime` and `/flytime give\|set\|remove` |
 | `ezflytime.maxsingle.manage` | `op` | Manage the per-session bypass with `/ezflytime maxsingle` |
 | `ezflytime.maxsingle.bypass` | `false` | Bypass the `max-single-flight-seconds` limit |
 | `ezflytime.bypass` | `false` | Keep flight active even when fly time runs out |

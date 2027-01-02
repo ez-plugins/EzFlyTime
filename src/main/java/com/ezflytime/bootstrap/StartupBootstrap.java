@@ -78,6 +78,8 @@ public class StartupBootstrap {
 
         FlyTimeManager flyTimeManager = new FlyTimeManager(plugin, registry.getFlyTimeStorage());
         registry.setFlyTimeManager(flyTimeManager);
+        plugin.getServer().getServicesManager().register(com.ezflytime.api.EzFlyTimeAPI.class,
+                new EzFlyTimeApiImpl(registry), plugin, org.bukkit.plugin.ServicePriority.Normal);
 
         if (registry.getConfigManager() != null && registry.getConfigManager().isVoucherShopEnabled()) {
             registry.getConfigManager().saveDefaultVoucherGUI();

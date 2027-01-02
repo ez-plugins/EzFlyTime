@@ -22,7 +22,7 @@ particle trails, and a configurable GUI shop.
 - **Auto-flight rewards** - grant time on a timer, by permission group, or tied to mcMMO skill levels.
 - **Fuel display mode** - optionally show remaining flight as a percentage instead of a countdown.
 - **YAML or MySQL storage** - choose local file or database-backed persistence.
-- **Multilingual messages** - English, Dutch, Spanish, French, Russian, Turkish, and Chinese included.
+- **Multilingual messages** - English, German, Dutch, Spanish, French, Portuguese (Brazil), Russian, Turkish, and Chinese included.
 
 ---
 
@@ -37,13 +37,14 @@ particle trails, and a configurable GUI shop.
 | [Operations & Troubleshooting](operations-troubleshooting) | Common issues and tuning tips |
 | [Folia Support](folia) | Region scheduling and restart requirements |
 | [Setup Presets and Flight Speed](setup-presets-and-speed) | Presets, diagnostics and speed controls |
+| [Developer API](developer-api) | Events and services for other plugins |
 
 ## Configuration Reference
 
 | | |
 | :--- | :--- |
 | [config.yml](config/config) | Core settings: storage, display, flight, rewards, bossbar, vouchers |
-| [particles.yml](config/particles) | Particle trail definitions and shop entries |
+| [particles.yml](config/particles) | Fallback trail effects and speed thresholds |
 | [trails.yml](config/trails) | Flight trails (ready-made and purchasable) |
 | [particle-shop-gui.yml](config/particle-shop-gui) | Trail menu look and texts |
 | [voucher-gui.yml](config/voucher-gui) | Voucher shop GUI layout |

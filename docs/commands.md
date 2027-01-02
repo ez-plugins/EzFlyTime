@@ -16,8 +16,8 @@ Toggle flight on or off.
 
 Show remaining fly time.
 
-- No arguments: prints your current remaining time (or fuel percentage).
-- Opens the voucher shop GUI when called without arguments if the player has `ezflytime.buy`.
+- Opens the voucher shop GUI when the shop is enabled (requires `ezflytime.buy`).
+- With the shop disabled, prints your remaining time (or fuel percentage). `/fly time` always does.
 
 ### `/flyparticles`
 
@@ -61,7 +61,6 @@ Manage player flight time.
 | `give <player> <time>` | Add flight time to a player (e.g. `30s`, `5m`, `1h`). |
 | `set <player> <time>` | Set a player's flight time to an exact value. |
 | `remove <player> <time>` | Remove flight time from a player. |
-| `top` | Show the top fly-time leaderboard. |
 | `reload` | Reload all configuration files. |
 
 **Time format:** `30s` (seconds), `5m` (minutes), `1h` (hours), or a bare number (treated as minutes).
@@ -85,6 +84,7 @@ Plugin administration.
 | :--- | :--- |
 | `reload` | Reload all configuration files and recreate managers. |
 | `maxsingle <player> [on\|off\|toggle]` | Grant or revoke the per-session max-flight bypass for a player. |
+| `top` | Show the top fly-time leaderboard. |
 | `info <player>` | Show a player's remaining flight time, active voucher, flying state, and bypass status. |
 | `help` | Show the admin help message. |
 
@@ -96,7 +96,7 @@ Plugin administration.
 /flytime give Steve 10m        - give Steve 10 minutes
 /flytime set Steve 1h          - set Steve's time to 1 hour
 /flytime remove Steve 5m       - remove 5 minutes from Steve
-/flytime top                   - show leaderboard
+/ezflytime top                 - show leaderboard
 /ezflytime reload               - reload config
 /flyvoucher give Steve basic 3 - give Steve 3 basic vouchers
 /ezflytime maxsingle Steve on  - exempt Steve from per-session limit

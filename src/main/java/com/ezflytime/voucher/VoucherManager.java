@@ -1,6 +1,9 @@
 package com.ezflytime.voucher;
 
 import com.ezflytime.EzFlyTimePlugin;
+import com.ezflytime.api.FlyTimeCause;
+import com.ezflytime.api.event.VoucherRedeemEvent;
+import com.ezflytime.flight.FlyTimeManager;
 import com.ezflytime.storage.VoucherStorage;
 import com.ezflytime.util.Hand;
 import com.ezflytime.util.InteractionHandResolver;
@@ -199,7 +202,22 @@ public class VoucherManager implements Listener {
             notifyAdminsOfDuplicate(player, voucher);
             return;
         }
-        plugin.getServiceRegistry().getFlyTimeManager().addTime(player, voucher.getDurationSeconds(), false);
+        VoucherRedeemEvent redeem = new VoucherRedeemEvent(player, voucher.getId(), voucher.getDurationSeconds());
+        plugin.getServer().getPluginManager().callEvent(redeem);
+        int added = redeem.isCancelled()
+                ? FlyTimeManager.CANCELLED
+                : plugin.getServiceRegistry().getFlyTimeManager()
+                        .addTime(player, redeem.getDurationSeconds(), false, FlyTimeCause.VOUCHER);
+        if (added == FlyTimeManager.CANCELLED) {
+            // Blocked by another plugin: the voucher stays unused.
+            if (uniqueId != null) {
+                consumedVoucherIds.remove(uniqueId);
+            }
+            recordRecentUse(player, hand);
+            playerRedemptionCooldowns.put(playerUUID, now);
+            return;
+        }
+        int granted = added > 0 ? added : redeem.getDurationSeconds();
         consumeItem(player, hand);
         recordVoucherRedemption(player.getUniqueId(), voucher);
         if (uniqueId != null) {
@@ -210,8 +228,8 @@ public class VoucherManager implements Listener {
         playerRedemptionCooldowns.put(playerUUID, now);
         player.sendMessage(plugin.getMessage("messages.voucher-redeemed")
                 .replace("{voucher}", voucher.getDisplayName())
-                .replace("{minutes}", String.valueOf(voucher.getDurationSeconds() / 60))
-                .replace("{seconds}", String.valueOf(voucher.getDurationSeconds())));
+                .replace("{minutes}", String.valueOf(granted / 60))
+                .replace("{seconds}", String.valueOf(granted)));
         executeVoucherCommands(player, voucher.getOnUseCommands(), voucher, 1);
     }
 

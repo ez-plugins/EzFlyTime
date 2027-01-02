@@ -1,5 +1,6 @@
 package com.ezflytime.command;
 
+import com.ezflytime.api.FlyTimeCause;
 import com.ezflytime.EzFlyTimePlugin;
 import com.ezflytime.flight.FlyTimeManager;
 import org.bukkit.command.Command;
@@ -89,7 +90,7 @@ class FlyCommandTest extends CommandTestBase {
 
         // Assert
         assert result;
-        verify(flyTimeManager).addTime(target, 300, false);
+        verify(flyTimeManager).addTime(target, 300, false, FlyTimeCause.ADMIN_COMMAND);
         verify(sender).sendMessage("given target 5m");
         verify(target).sendMessage("received 5m");
     }
@@ -199,7 +200,7 @@ class FlyCommandTest extends CommandTestBase {
         // Using the 2-arg addTime (notify=true default) causes a second
         // messages.flight-added notification — addTime must be called with
         // notify=false to avoid the double message.
-        verify(flyTimeManager).addTime(target, 300, false);
+        verify(flyTimeManager).addTime(target, 300, false, FlyTimeCause.ADMIN_COMMAND);
     }
 
     // =========================================================================
@@ -239,7 +240,7 @@ class FlyCommandTest extends CommandTestBase {
         // setTime(target, 600) with default notify=true would also send
         // messages.flight-time-set — use notify=false to prevent the double
         // message.
-        verify(flyTimeManager).setTime(target, 600, false);
+        verify(flyTimeManager).setTime(target, 600, false, FlyTimeCause.ADMIN_COMMAND);
     }
 
     // =========================================================================
@@ -282,11 +283,11 @@ class FlyCommandTest extends CommandTestBase {
 
         // "60" with no unit: ≤ 60 threshold → treated as 60 minutes = 3 600 s
         subject.onCommand(sender, command, "flytime", new String[]{"give", "target", "60"});
-        verify(flyTimeManager).addTime(target, 3600, false);
+        verify(flyTimeManager).addTime(target, 3600, false, FlyTimeCause.ADMIN_COMMAND);
 
         // "61" with no unit: > 60 threshold → treated as 61 seconds
         subject.onCommand(sender, command, "flytime", new String[]{"give", "target", "61"});
-        verify(flyTimeManager).addTime(target, 61, false);
+        verify(flyTimeManager).addTime(target, 61, false, FlyTimeCause.ADMIN_COMMAND);
         // The two results are 3 600 s vs 61 s — a 58× difference for adjacent
         // inputs, which is likely unintentional.
     }
@@ -334,7 +335,7 @@ class FlyCommandTest extends CommandTestBase {
         // The 2-arg setTime(target, 300) with notify=true default would also fire
         // messages.flight-time-set (or messages.flight-time-expired when result is 0),
         // giving the target two notifications.  Fix: call setTime(target, 300, false).
-        verify(flyTimeManager).setTime(target, 300, false);
+        verify(flyTimeManager).setTime(target, 300, false, FlyTimeCause.ADMIN_COMMAND);
     }
 
     // =========================================================================

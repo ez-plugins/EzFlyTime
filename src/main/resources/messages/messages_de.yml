@@ -44,6 +44,7 @@ messages:
   flytime-invalid-time: '&cUngültiges Zeitformat. Nutze z.B.: 30s, 5m, 1h oder nur Zahlen (entspricht Minuten).'
   flytime-player-not-found: '&cSpieler {player} ist nicht online.'
   flytime-error: '&cBeim Verwalten der Flugzeit ist ein Fehler aufgetreten.'
+  flytime-blocked: '&cEin anderes Plugin hat diese Änderung der Flugzeit blockiert.'
   flytime-given: '&a{time} Flugzeit an {player} gegeben.'
   flytime-received: '&aDu hast {time} Flugzeit erhalten.'
   flytime-set: '&aFlugzeit von {player} auf {time} gesetzt.'

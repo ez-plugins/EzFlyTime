@@ -81,3 +81,25 @@ purchase:
 
 - `default-amount` - vouchers purchased per normal click.
 - `shift-amount` - vouchers purchased per shift-click.
+- `max-amount` - most vouchers per transaction.
+- `confirm-expensive` - ask before large GUI purchases (default `true`).
+- `confirm-threshold` - total price at which to ask (default `1000`).
+
+Players with the permission in `permissions.bypass-confirm` (default `ezflytime.buy.bypass`) are
+not asked. `/flyvoucher buy` never asks, because the player types the amount.
+
+---
+
+## Confirmation menu
+
+```yaml
+confirm-menu:
+  title: "&6&lConfirm Purchase"
+  summary-name: "&e{amount}x {voucher}"
+  summary-lore:
+    - "&7Total price: &6{price} {currency}"
+  confirm-name: "&a&lConfirm"
+  cancel-name: "&c&lCancel"
+```
+
+Existing `voucher-gui.yml` files without this section use these defaults.

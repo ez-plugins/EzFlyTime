@@ -1,6 +1,9 @@
 package com.ezflytime.flight;
 
 import com.ezflytime.EzFlyTimePlugin;
+import com.ezflytime.api.FlyTimeCause;
+import com.ezflytime.api.event.FlyTimeChangeEvent;
+import com.ezflytime.api.event.FlyTimeExpireEvent;
 import com.ezflytime.storage.FlyTimeStorage;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -104,29 +107,53 @@ public class FlyTimeManager implements Listener {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
+    /** Returned by {@link #addTime(Player, int, boolean, FlyTimeCause)} when a listener blocked the grant. */
+    public static final int CANCELLED = Integer.MIN_VALUE;
+
     public void addTime(Player player, int seconds) {
         addTime(player, seconds, true);
     }
 
     public void addTime(Player player, int seconds, boolean notify) {
+        addTime(player, seconds, notify, FlyTimeCause.OTHER);
+    }
+
+    /**
+     * Adds flight time after giving listeners the chance to change or block it.
+     *
+     * @return the seconds actually added, or {@link #CANCELLED}
+     */
+    public int addTime(Player player, int seconds, boolean notify, FlyTimeCause cause) {
         UUID uuid = player.getUniqueId();
         int currentTime = remainingSeconds.getOrDefault(uuid, 0);
         debug("Granting %d seconds of flight time to %s (%s). Previous total: %d seconds.",
                 seconds, player.getName(), uuid, currentTime);
-        int newTime = currentTime + seconds;
+        FlyTimeChangeEvent event = callChangeEvent(player, currentTime, currentTime + seconds, cause);
+        int newTime = event.getNewSeconds();
+        if (event.isCancelled() || (seconds > 0 && newTime <= currentTime)) {
+            return CANCELLED;
+        }
+        int added = newTime - currentTime;
         remainingSeconds.put(uuid, newTime);
         debug("Updated flight time for %s (%s): %d seconds total.",
                 player.getName(), uuid, newTime);
         bossBarHandler.setInitialFlight(uuid, newTime);
         actionBarHandler.setInitialFlight(uuid, newTime);
         enableFlight(player);
-        int minutes = seconds / 60;
+        int minutes = added / 60;
         if (notify) {
             player.sendMessage(plugin.getMessage("messages.flight-added")
                     .replace("{minutes}", String.valueOf(minutes))
-                    .replace("{seconds}", String.valueOf(seconds))
+                    .replace("{seconds}", String.valueOf(added))
                     .replace("{total}", String.valueOf(newTime)));
         }
+        return added;
+    }
+
+    private FlyTimeChangeEvent callChangeEvent(Player player, int oldSeconds, int newSeconds, FlyTimeCause cause) {
+        FlyTimeChangeEvent event = new FlyTimeChangeEvent(player, oldSeconds, newSeconds, cause);
+        plugin.getServer().getPluginManager().callEvent(event);
+        return event;
     }
 
     public void setTime(Player player, int seconds) {
@@ -134,11 +161,25 @@ public class FlyTimeManager implements Listener {
     }
 
     public void setTime(Player player, int seconds, boolean notify) {
+        setTime(player, seconds, notify, FlyTimeCause.OTHER);
+    }
+
+    /**
+     * Replaces the flight time after giving listeners the chance to change or block it.
+     *
+     * @return false when a listener blocked the change
+     */
+    public boolean setTime(Player player, int seconds, boolean notify, FlyTimeCause cause) {
         UUID uuid = player.getUniqueId();
         int currentTime = remainingSeconds.getOrDefault(uuid, 0);
         debug("Setting flight time for %s (%s) to %d seconds. Previous total: %d seconds.",
                 player.getName(), uuid, seconds, currentTime);
-        remainingSeconds.put(uuid, Math.max(0, seconds));
+        FlyTimeChangeEvent event = callChangeEvent(player, currentTime, Math.max(0, seconds), cause);
+        if (event.isCancelled()) {
+            return false;
+        }
+        seconds = event.getNewSeconds();
+        remainingSeconds.put(uuid, seconds);
         debug("Updated flight time for %s (%s): %d seconds total.",
                 player.getName(), uuid, seconds);
         bossBarHandler.setInitialFlight(uuid, seconds);
@@ -148,7 +189,7 @@ public class FlyTimeManager implements Listener {
         if (seconds <= 0) {
             if (hasFreeClaimFlight(player)) {
                 remainingSeconds.remove(uuid);
-                return;
+                return true;
             }
             restrictions.protectLanding(player);
             managedFlight.remove(uuid);
@@ -172,6 +213,7 @@ public class FlyTimeManager implements Listener {
             player.sendMessage(plugin.getMessage("messages.flight-time-set")
                     .replace("{time}", com.ezflytime.util.TimeFormatter.format(seconds, fmt)));
         }
+        return true;
     }
 
     public int getRemainingSeconds(Player player) {
@@ -515,6 +557,9 @@ public class FlyTimeManager implements Listener {
         Integer seconds = remainingSeconds.get(uuid);
         if (seconds == null) return;
         if (seconds <= 0) {
+            plugin.getServer().getPluginManager().callEvent(new FlyTimeExpireEvent(player));
+            // A listener may have granted more time.
+            if (getRemainingSeconds(uuid) > 0) return;
             debug("Flight time exhausted for %s (%s). Removing countdown state.",
                     player.getName(), uuid);
             remainingSeconds.remove(uuid);

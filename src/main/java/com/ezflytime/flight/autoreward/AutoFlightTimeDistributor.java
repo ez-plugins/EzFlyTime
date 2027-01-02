@@ -1,6 +1,7 @@
 package com.ezflytime.flight.autoreward;
 
 import com.ezflytime.EzFlyTimePlugin;
+import com.ezflytime.api.FlyTimeCause;
 import com.ezflytime.config.ConfigManager;
 import com.ezflytime.flight.FlyTimeManager;
 import com.ezflytime.util.TimeFormatter;
@@ -119,14 +120,18 @@ public class AutoFlightTimeDistributor {
             return;
         }
 
-        flyTimeManager.addTime(player, totalSeconds, false);
+        int added = flyTimeManager.addTime(player, totalSeconds, false, FlyTimeCause.AUTO_REWARD);
+        if (added == FlyTimeManager.CANCELLED) {
+            return;
+        }
+        int granted = added > 0 ? added : totalSeconds;
         if (settings.shouldNotifyPlayers()) {
             ConfigManager cm = plugin.getServiceRegistry() != null ? plugin.getServiceRegistry().getConfigManager() : null;
             String fmt = cm != null ? cm.getTimeFormat() : "compact";
             player.sendMessage(plugin.getMessage("messages.auto-flight-reward")
-                    .replace("{seconds}", String.valueOf(totalSeconds))
-                    .replace("{minutes}", String.valueOf(totalSeconds / 60))
-                    .replace("{time}", TimeFormatter.format(totalSeconds, fmt)));
+                    .replace("{seconds}", String.valueOf(granted))
+                    .replace("{minutes}", String.valueOf(granted / 60))
+                    .replace("{time}", TimeFormatter.format(granted, fmt)));
         }
     }
 }

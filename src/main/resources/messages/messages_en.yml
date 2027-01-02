@@ -45,6 +45,7 @@ messages:
   flytime-invalid-time: '&cInvalid time format. Use formats like: 30s, 5m, 1h, or just numbers (assumed minutes).'
   flytime-player-not-found: '&cPlayer {player} is not online.'
   flytime-error: '&cAn error occurred while managing flight time.'
+  flytime-blocked: '&cAnother plugin blocked that flight time change.'
   flytime-given: '&aGave {time} of flight time to {player}.'
   flytime-received: '&aYou received {time} of flight time.'
   flytime-set: '&aSet {player}''s flight time to {time}.'
