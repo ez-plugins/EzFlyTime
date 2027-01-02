@@ -23,8 +23,7 @@ economy status. It is read-only and excludes database credentials. Plugin
 presence does not guarantee that its API hook initialized successfully. Check
 startup logs for hook errors.
 
-Both commands require the `ezflytime.admin` command permission and their
-respective `ezflytime.preset` or `ezflytime.diagnose` permission.
+Each command requires its own permission: `ezflytime.preset` or `ezflytime.diagnose`.
 
 ## Flight speed
 

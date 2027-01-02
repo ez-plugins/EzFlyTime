@@ -83,6 +83,14 @@ storage:
 ```
 
 Use `yaml` for single-server setups. Use `mysql` for networks or high player counts.
+
+Servers that use the same database and `table-prefix` share flight time, used vouchers and trails:
+
+- A player's data is read when they join. Flight time is read again after 2 and 10 seconds, in case
+  the server they left saves it late.
+- Flight time is saved when a player leaves and on each auto-save (`auto-save.interval-seconds`), which also refreshes the
+  leaderboard. A server that crashes loses what changed since then.
+- Run the same EzFlyTime version, 3.6.0 or later, on all of them.
 Changing `type` requires a full server restart; a reload is not sufficient.
 
 ---

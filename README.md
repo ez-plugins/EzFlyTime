@@ -115,7 +115,7 @@ See the [preset, diagnostic and speed guide](docs/setup-presets-and-speed.md).
 | `ezflytime.bypass` | `false` | Keep flight when time runs out |
 | `ezflytime.give` | `op` | Give vouchers with `/flyvoucher give` |
 | `ezflytime.reload` | `op` | Reload configuration |
-| `ezflytime.admin` | `op` | Use `/ezflytime` and `/flytime give\|set\|remove` |
+| `ezflytime.admin` | `op` | Use `/flytime give\|set\|remove` |
 | `ezflytime.teams.fly.bypass` | `false` | Exempt from TeamsAPI claimed-chunks restriction |
 
 The [permissions page](docs/permissions.md) lists every node.

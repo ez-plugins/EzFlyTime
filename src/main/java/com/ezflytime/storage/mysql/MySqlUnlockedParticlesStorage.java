@@ -1,7 +1,7 @@
 package com.ezflytime.storage.mysql;
 
 import com.ezflytime.EzFlyTimePlugin;
-import com.ezflytime.storage.UnlockedParticlesStorage;
+import com.ezflytime.storage.SharedUnlockedParticlesStorage;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -10,13 +10,17 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.*;
 
-public class MySqlUnlockedParticlesStorage implements UnlockedParticlesStorage {
+public class MySqlUnlockedParticlesStorage implements SharedUnlockedParticlesStorage {
 
     private final EzFlyTimePlugin plugin;
     private final MySqlConnectionFactory connectionFactory;
     private final String tableName;
     private final String autoEquipTable;
     private final String equippedTable;
+    // What this server last read or wrote, per player; only differences from it are saved.
+    private final Map<String, Set<String>> knownUnlocked = new HashMap<>();
+    private final Map<String, Boolean> knownAutoEquip = new HashMap<>();
+    private final Map<String, Set<String>> knownEquipped = new HashMap<>();
 
     public MySqlUnlockedParticlesStorage(EzFlyTimePlugin plugin, MySqlConnectionFactory connectionFactory, String tablePrefix) {
         this.plugin = plugin;
@@ -53,36 +57,46 @@ public class MySqlUnlockedParticlesStorage implements UnlockedParticlesStorage {
         } catch (SQLException e) {
             plugin.getLogger().severe("Could not load unlocked particles from MySQL: " + e.getMessage());
         }
+        synchronized (this) {
+            result.forEach((uuid, ids) -> knownUnlocked.put(uuid, new HashSet<>(ids)));
+        }
         return result;
     }
 
     @Override
-    public void saveUnlockedParticles(Map<String, Set<String>> unlockedParticles) {
-        String deleteSql = "DELETE FROM " + tableName;
-        String insertSql = "INSERT INTO " + tableName + " (player_uuid, particle_id) VALUES (?, ?)";
-        try (Connection connection = connectionFactory.getConnection(); Statement del = connection.createStatement()) {
-            boolean previous = connection.getAutoCommit();
-            connection.setAutoCommit(false);
-            try {
-                del.executeUpdate(deleteSql);
-                try (PreparedStatement ps = connection.prepareStatement(insertSql)) {
-                    for (Map.Entry<String, Set<String>> e : unlockedParticles.entrySet()) {
-                        String uuid = e.getKey();
-                        for (String pid : e.getValue()) {
-                            ps.setString(1, uuid);
-                            ps.setString(2, pid);
-                            ps.addBatch();
+    public synchronized void saveUnlockedParticles(Map<String, Set<String>> unlockedParticles) {
+        Set<String> changed = changedPlayers(unlockedParticles, knownUnlocked);
+        if (changed.isEmpty()) {
+            return;
+        }
+        String addSql = "INSERT IGNORE INTO " + tableName + " (player_uuid, particle_id) VALUES (?, ?)";
+        String removeSql = "DELETE FROM " + tableName + " WHERE player_uuid = ? AND particle_id = ?";
+        try {
+            inTransaction(connection -> {
+                try (PreparedStatement add = connection.prepareStatement(addSql);
+                     PreparedStatement remove = connection.prepareStatement(removeSql)) {
+                    for (String uuid : changed) {
+                        Set<String> local = unlockedParticles.getOrDefault(uuid, Set.of());
+                        Set<String> known = knownUnlocked.getOrDefault(uuid, Set.of());
+                        for (String id : local) {
+                            if (!known.contains(id)) {
+                                add.setString(1, uuid);
+                                add.setString(2, id);
+                                add.executeUpdate();
+                            }
+                        }
+                        for (String id : known) {
+                            if (!local.contains(id)) {
+                                remove.setString(1, uuid);
+                                remove.setString(2, id);
+                                remove.executeUpdate();
+                            }
                         }
                     }
-                    ps.executeBatch();
                 }
-                connection.commit();
-            } catch (SQLException ex) {
-                try { connection.rollback(); } catch (SQLException r) { plugin.getLogger().severe("Rollback failed: " + r.getMessage()); }
-                throw ex;
-            } finally {
-                connection.setAutoCommit(previous);
-            }
+            });
+            changed.forEach(uuid ->
+                    knownUnlocked.put(uuid, new HashSet<>(unlockedParticles.getOrDefault(uuid, Set.of()))));
         } catch (SQLException e) {
             plugin.getLogger().severe("Could not save unlocked particles to MySQL: " + e.getMessage());
         }
@@ -99,33 +113,37 @@ public class MySqlUnlockedParticlesStorage implements UnlockedParticlesStorage {
         } catch (SQLException e) {
             plugin.getLogger().severe("Could not load auto-equip settings from MySQL: " + e.getMessage());
         }
+        synchronized (this) {
+            knownAutoEquip.putAll(result);
+        }
         return result;
     }
 
     @Override
-    public void saveAutoEquipSettings(Map<String, Boolean> settings) {
-        String deleteSql = "DELETE FROM " + autoEquipTable;
-        String insertSql = "INSERT INTO " + autoEquipTable + " (player_uuid, auto_equip) VALUES (?, ?)";
-        try (Connection connection = connectionFactory.getConnection(); Statement del = connection.createStatement()) {
-            boolean previous = connection.getAutoCommit();
-            connection.setAutoCommit(false);
-            try {
-                del.executeUpdate(deleteSql);
-                try (PreparedStatement ps = connection.prepareStatement(insertSql)) {
-                    for (Map.Entry<String, Boolean> e : settings.entrySet()) {
-                        ps.setString(1, e.getKey());
-                        ps.setBoolean(2, e.getValue());
-                        ps.addBatch();
-                    }
-                    ps.executeBatch();
-                }
-                connection.commit();
-            } catch (SQLException ex) {
-                try { connection.rollback(); } catch (SQLException r) { plugin.getLogger().severe("Rollback failed: " + r.getMessage()); }
-                throw ex;
-            } finally {
-                connection.setAutoCommit(previous);
+    public synchronized void saveAutoEquipSettings(Map<String, Boolean> settings) {
+        Map<String, Boolean> changed = new TreeMap<>();
+        settings.forEach((uuid, value) -> {
+            if (!value.equals(knownAutoEquip.get(uuid))) {
+                changed.put(uuid, value);
             }
+        });
+        if (changed.isEmpty()) {
+            return;
+        }
+        String sql = "INSERT INTO " + autoEquipTable + " (player_uuid, auto_equip) VALUES (?, ?) " +
+                "ON DUPLICATE KEY UPDATE auto_equip = ?";
+        try {
+            inTransaction(connection -> {
+                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                    for (Map.Entry<String, Boolean> entry : changed.entrySet()) {
+                        statement.setString(1, entry.getKey());
+                        statement.setBoolean(2, entry.getValue());
+                        statement.setBoolean(3, entry.getValue());
+                        statement.executeUpdate();
+                    }
+                }
+            });
+            knownAutoEquip.putAll(changed);
         } catch (SQLException e) {
             plugin.getLogger().severe("Could not save auto-equip settings to MySQL: " + e.getMessage());
         }
@@ -144,38 +162,116 @@ public class MySqlUnlockedParticlesStorage implements UnlockedParticlesStorage {
         } catch (SQLException e) {
             plugin.getLogger().severe("Could not load equipped particles from MySQL: " + e.getMessage());
         }
+        synchronized (this) {
+            result.forEach((uuid, ids) -> knownEquipped.put(uuid, new HashSet<>(ids)));
+        }
         return result;
     }
 
     @Override
-    public void saveEquippedParticles(Map<String, Set<String>> equippedParticles) {
-        String deleteSql = "DELETE FROM " + equippedTable;
-        String insertSql = "INSERT INTO " + equippedTable + " (player_uuid, particle_id) VALUES (?, ?)";
-        try (Connection connection = connectionFactory.getConnection(); Statement del = connection.createStatement()) {
-            boolean previous = connection.getAutoCommit();
-            connection.setAutoCommit(false);
-            try {
-                del.executeUpdate(deleteSql);
-                try (PreparedStatement ps = connection.prepareStatement(insertSql)) {
-                    for (Map.Entry<String, Set<String>> e : equippedParticles.entrySet()) {
-                        String uuid = e.getKey();
-                        for (String pid : e.getValue()) {
-                            ps.setString(1, uuid);
-                            ps.setString(2, pid);
-                            ps.addBatch();
+    public synchronized void saveEquippedParticles(Map<String, Set<String>> equippedParticles) {
+        Set<String> changed = changedPlayers(equippedParticles, knownEquipped);
+        if (changed.isEmpty()) {
+            return;
+        }
+        String deleteSql = "DELETE FROM " + equippedTable + " WHERE player_uuid = ?";
+        String insertSql = "INSERT IGNORE INTO " + equippedTable + " (player_uuid, particle_id) VALUES (?, ?)";
+        try {
+            inTransaction(connection -> {
+                try (PreparedStatement delete = connection.prepareStatement(deleteSql);
+                     PreparedStatement insert = connection.prepareStatement(insertSql)) {
+                    for (String uuid : changed) {
+                        delete.setString(1, uuid);
+                        delete.executeUpdate();
+                        for (String id : equippedParticles.getOrDefault(uuid, Set.of())) {
+                            insert.setString(1, uuid);
+                            insert.setString(2, id);
+                            insert.executeUpdate();
                         }
                     }
-                    ps.executeBatch();
                 }
-                connection.commit();
-            } catch (SQLException ex) {
-                try { connection.rollback(); } catch (SQLException r) { plugin.getLogger().severe("Rollback failed: " + r.getMessage()); }
-                throw ex;
-            } finally {
-                connection.setAutoCommit(previous);
-            }
+            });
+            changed.forEach(uuid ->
+                    knownEquipped.put(uuid, new HashSet<>(equippedParticles.getOrDefault(uuid, Set.of()))));
         } catch (SQLException e) {
             plugin.getLogger().severe("Could not save equipped particles to MySQL: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public PlayerTrails loadPlayer(String playerId) {
+        try (Connection connection = connectionFactory.getConnection()) {
+            Set<String> unlocked = readIds(connection, tableName, playerId);
+            Boolean autoEquip = null;
+            String sql = "SELECT auto_equip FROM " + autoEquipTable + " WHERE player_uuid = ?";
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, playerId);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    if (resultSet.next()) {
+                        autoEquip = resultSet.getBoolean("auto_equip");
+                    }
+                }
+            }
+            return new PlayerTrails(unlocked, autoEquip, readIds(connection, equippedTable, playerId));
+        } catch (SQLException e) {
+            plugin.getLogger().severe("Could not load a player's trails from MySQL: " + e.getMessage());
+            return null;
+        }
+    }
+
+    @Override
+    public synchronized boolean hasUnsavedChanges(String playerId, PlayerTrails local) {
+        return !local.unlocked().equals(knownUnlocked.getOrDefault(playerId, Set.of()))
+                || !local.equipped().equals(knownEquipped.getOrDefault(playerId, Set.of()))
+                || (local.autoEquip() != null && !local.autoEquip().equals(knownAutoEquip.get(playerId)));
+    }
+
+    @Override
+    public synchronized void accept(String playerId, PlayerTrails stored) {
+        knownUnlocked.put(playerId, new HashSet<>(stored.unlocked()));
+        knownEquipped.put(playerId, new HashSet<>(stored.equipped()));
+        if (stored.autoEquip() != null) {
+            knownAutoEquip.put(playerId, stored.autoEquip());
+        }
+    }
+
+    private Set<String> readIds(Connection connection, String table, String playerId) throws SQLException {
+        Set<String> ids = new HashSet<>();
+        String sql = "SELECT particle_id FROM " + table + " WHERE player_uuid = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, playerId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    ids.add(resultSet.getString("particle_id"));
+                }
+            }
+        }
+        return ids;
+    }
+
+    private static Set<String> changedPlayers(Map<String, Set<String>> local, Map<String, Set<String>> known) {
+        Set<String> players = new TreeSet<>(local.keySet());
+        players.addAll(known.keySet());
+        players.removeIf(uuid -> local.getOrDefault(uuid, Set.of()).equals(known.getOrDefault(uuid, Set.of())));
+        return players;
+    }
+
+    private interface Work {
+        void run(Connection connection) throws SQLException;
+    }
+
+    private void inTransaction(Work work) throws SQLException {
+        try (Connection connection = connectionFactory.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                work.run(connection);
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
+            }
         }
     }
 }

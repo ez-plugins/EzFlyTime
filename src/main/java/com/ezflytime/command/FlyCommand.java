@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class FlyCommand implements CommandExecutor, TabCompleter {
 
@@ -103,59 +105,44 @@ public class FlyCommand implements CommandExecutor, TabCompleter {
         toggleFlight(player, flyTimeManager);
         return true;
     }
+    private static final Pattern TIME_WITH_UNITS = Pattern.compile("(\\d+[hms])+");
+    private static final Pattern TIME_PART = Pattern.compile("(\\d+)([hms])");
+    private static final int MAX_BARE_MINUTES = 60;
+
+    /**
+     * Parses {@code 30s}, {@code 5m}, {@code 1h30m}, or a bare number of minutes up to 60. Larger
+     * bare numbers are rejected because they are usually meant as seconds.
+     *
+     * @return the time in seconds, or -1 when the input is invalid
+     */
     private int parseTimeString(String timeString) {
-        if (timeString == null || timeString.trim().isEmpty()) {
+        if (timeString == null) {
             return -1;
         }
 
-        timeString = timeString.trim().toLowerCase(Locale.ROOT);
-
+        String input = timeString.trim().toLowerCase(Locale.ROOT);
         try {
-            // Handle formats like "5m30s", "10m", "300s", "5"
-            int totalSeconds = 0;
-            StringBuilder numberBuilder = new StringBuilder();
-
-            for (char c : timeString.toCharArray()) {
-                if (Character.isDigit(c)) {
-                    numberBuilder.append(c);
-                } else {
-                    if (numberBuilder.length() > 0) {
-                        int value = Integer.parseInt(numberBuilder.toString());
-                        switch (c) {
-                            case 'h':
-                                totalSeconds += value * 3600; // hours to seconds
-                                break;
-                            case 'm':
-                                totalSeconds += value * 60; // minutes to seconds
-                                break;
-                            case 's':
-                                totalSeconds += value; // seconds
-                                break;
-                            default:
-                                return -1; // invalid unit
-                        }
-                        numberBuilder.setLength(0);
-                    }
-                }
+            if (input.matches("\\d+")) {
+                int minutes = Integer.parseInt(input);
+                return minutes <= MAX_BARE_MINUTES ? minutes * 60 : -1;
+            }
+            if (!TIME_WITH_UNITS.matcher(input).matches()) {
+                return -1;
             }
 
-            // Handle trailing number (assumed to be seconds if no unit)
-            if (numberBuilder.length() > 0) {
-                int value = Integer.parseInt(numberBuilder.toString());
-                // If no unit specified and it's a reasonable number, assume seconds
-                // If it's a small number (1-60), could be seconds or minutes - assume minutes for usability
-                if (value <= 60 && !timeString.contains("s") && !timeString.contains("m") && !timeString.contains("h")) {
-                    totalSeconds += value * 60; // assume minutes
-                } else {
-                    totalSeconds += value; // assume seconds
-                }
+            long totalSeconds = 0;
+            Matcher part = TIME_PART.matcher(input);
+            while (part.find()) {
+                long unit = part.group(2).equals("h") ? 3600 : part.group(2).equals("m") ? 60 : 1;
+                totalSeconds = Math.addExact(totalSeconds,
+                        Math.multiplyExact(Long.parseLong(part.group(1)), unit));
             }
-
-            return totalSeconds;
-        } catch (NumberFormatException e) {
+            return totalSeconds <= Integer.MAX_VALUE ? (int) totalSeconds : -1;
+        } catch (NumberFormatException | ArithmeticException e) {
             return -1;
         }
     }
+
     private void toggleFlight(Player player, FlyTimeManager flyTimeManager) {
         if (player.getAllowFlight()) {
             flyTimeManager.stopPlayerFlight(player);

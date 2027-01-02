@@ -4,6 +4,7 @@ import com.ezflytime.EzFlyTimePlugin;
 import com.ezflytime.api.FlyTimeCause;
 import com.ezflytime.api.event.VoucherRedeemEvent;
 import com.ezflytime.flight.FlyTimeManager;
+import com.ezflytime.storage.SharedVoucherStorage;
 import com.ezflytime.storage.VoucherStorage;
 import com.ezflytime.util.Hand;
 import com.ezflytime.util.InteractionHandResolver;
@@ -196,7 +197,11 @@ public class VoucherManager implements Listener {
 
         event.setCancelled(true);
 
-        if (dupeDetectionEnabled && uniqueId != null && !consumedVoucherIds.add(uniqueId)) {
+        // With shared storage, claiming also catches a voucher already used on another server.
+        SharedVoucherStorage shared = storage instanceof SharedVoucherStorage s ? s : null;
+        boolean useClaim = shared != null && dupeDetectionEnabled && uniqueId != null;
+        if (dupeDetectionEnabled && uniqueId != null
+                && (!consumedVoucherIds.add(uniqueId) || (useClaim && !shared.claim(uniqueId)))) {
             player.sendMessage(plugin.getMessage("messages.voucher-duplicate")
                     .replace("{voucher}", voucher.getDisplayName()));
             notifyAdminsOfDuplicate(player, voucher);
@@ -212,6 +217,9 @@ public class VoucherManager implements Listener {
             // Blocked by another plugin: the voucher stays unused.
             if (uniqueId != null) {
                 consumedVoucherIds.remove(uniqueId);
+            }
+            if (useClaim) {
+                shared.release(uniqueId);
             }
             recordRecentUse(player, hand);
             playerRedemptionCooldowns.put(playerUUID, now);

@@ -75,6 +75,7 @@ public class StartupBootstrap {
 
         com.ezflytime.particles.UnlockedParticlesManager unlockedManager = new com.ezflytime.particles.UnlockedParticlesManager(plugin, registry.getUnlockedParticlesStorage());
         registry.setUnlockedParticlesManager(unlockedManager);
+        plugin.getServer().getPluginManager().registerEvents(unlockedManager, plugin);
 
         FlyTimeManager flyTimeManager = new FlyTimeManager(plugin, registry.getFlyTimeStorage());
         registry.setFlyTimeManager(flyTimeManager);
@@ -233,9 +234,10 @@ public class StartupBootstrap {
 
         FlyTimeManager ftm = registry.getFlyTimeManager();
         if (ftm != null && registry != null) {
+            ftm.retire();
+            ftm.saveData(); // Shared storage also brings in other servers' changes here.
             Map<UUID, Integer> remaining = ftm.snapshotRemainingSeconds();
             Map<UUID, Boolean> activeStates = ftm.snapshotActiveStates();
-            ftm.saveData();
             ftm.dispose();
             FlyTimeStorage fts = registry.getFlyTimeStorage();
             FlyTimeManager newFtm = new FlyTimeManager(plugin, fts);

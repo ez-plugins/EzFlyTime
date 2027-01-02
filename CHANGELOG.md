@@ -3,7 +3,7 @@
 All notable changes to EzFlyTime are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [3.6.0] - 2026-12-30
+## [3.6.0] - 2027-01-02
 
 ### Added
 
@@ -17,11 +17,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `purchase.confirm-expensive` had no effect: expensive GUI purchases went through without asking.
 - README and [documentation](https://ez-plugins.github.io/EzFlyTime/): commands, permissions, configuration files and languages.
+- MySQL shared by several servers no longer loses data. Each server overwrote the tables with its own
+  copy; it now saves only its own changes and reads the others' when a player joins and on each
+  auto-save. A used voucher can no longer be redeemed again on another server.
+- Mistyped times in `/flytime give|set|remove` are rejected. `set <player> abc` set the time to 0
+  and `give <player> -5` gave 5 minutes.
+- `/ezflytime top` works for players with `ezflytime.top`; it also required `ezflytime.admin`.
 
 ### Upgrade notes
 
 - `confirm-expensive` is `true` in the bundled `voucher-gui.yml`, so GUI purchases of
   `confirm-threshold` (default 1000) or more now ask first. Set it to `false` to keep one-click buying.
+- A time without a unit is minutes and may be at most 60. Larger ones, which were read as seconds,
+  are now rejected: add `s` to commands sent by web stores, vote plugins or scripts (`3600s`).
+- MySQL shared by several servers: update every server together. A server on an older version
+  still overwrites the shared tables.
+- Each `/ezflytime` subcommand now checks only its own permission, not also `ezflytime.admin`.
 
 ## [3.5.0] - 2026-12-28
 

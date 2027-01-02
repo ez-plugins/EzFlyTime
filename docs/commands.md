@@ -63,7 +63,9 @@ Manage player flight time.
 | `remove <player> <time>` | Remove flight time from a player. |
 | `reload` | Reload all configuration files. |
 
-**Time format:** `30s` (seconds), `5m` (minutes), `1h` (hours), or a bare number (treated as minutes).
+**Time format:** `30s` (seconds), `5m` (minutes), `1h` (hours), combinations such as `1h30m`, or a
+number from 0 to 60 without a unit (minutes). Anything else is rejected, including larger numbers
+without a unit: write `3600s` or `60m`.
 
 ### `/flyvoucher give`
 

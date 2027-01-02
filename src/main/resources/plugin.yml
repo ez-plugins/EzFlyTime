@@ -30,12 +30,11 @@ commands:
     permission: ezflytime.fly
   flytime:
     description: Show remaining fly time, manage player flight time, or view top players
-    usage: /<command> [reload|give <player> <time>|set <player> <time>|remove <player> <time>|top]
+    usage: /<command> [reload|give <player> <time>|set <player> <time>|remove <player> <time>]
     permission: ezflytime.flytime
   ezflytime:
     description: EzFlyTime plugin administration commands
-    usage: /<command> reload|maxsingle <player> [on|off|toggle]
-    permission: ezflytime.admin
+    usage: /<command> top|info <player>|maxsingle <player> [on|off|toggle]|reload|help
   flyparticles:
     description: "Open particle selection or shop (subcommands: shop, select, toggle-autoequip)"
     usage: /<command> [shop|select|toggle-autoequip]

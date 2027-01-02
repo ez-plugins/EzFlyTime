@@ -288,9 +288,10 @@ public class EzFlyTimeCommand implements CommandExecutor, TabCompleter {
 
     private void sendHelp(CommandSender sender) {
         com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-heading"));
-        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-reload"));
-        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-maxsingle"));
-        com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-info"));
+        if (sender.hasPermission("ezflytime.top")) com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-top"));
+        if (sender.hasPermission("ezflytime.reload")) com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-reload"));
+        if (sender.hasPermission("ezflytime.maxsingle.manage")) com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-maxsingle"));
+        if (sender.hasPermission("ezflytime.info")) com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-info"));
         if (sender.hasPermission("ezflytime.diagnose")) com.ezflytime.util.ServerScheduler.message(plugin, sender, "§e/ezflytime diagnose");
         if (sender.hasPermission("ezflytime.preset")) com.ezflytime.util.ServerScheduler.message(plugin, sender, "§e/ezflytime preset list|apply <name>");
         com.ezflytime.util.ServerScheduler.message(plugin, sender, plugin.getMessage("messages.help-help"));
